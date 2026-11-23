@@ -6,10 +6,10 @@ import '../features/configuracion/presentation/configuracion_page.dart';
 import '../features/configuracion/presentation/privacidad_page.dart';
 import '../features/eventos/presentation/eventos_pendientes_page.dart';
 import '../features/eventos/presentation/nuevo_evento_page.dart';
+import '../features/inicio/presentation/inicio_page.dart';
 import '../features/mascotas/presentation/agregar_mascota_page.dart';
+import '../features/mascotas/presentation/mascotas_page.dart';
 import '../features/mascotas/presentation/perfil_mascota_page.dart';
-import '../pages/inicio_page.dart';
-import '../pages/mascotas_page.dart';
 import 'petcard_bottom_bar.dart';
 import 'rutas.dart';
 
