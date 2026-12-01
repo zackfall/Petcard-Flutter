@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../features/mascotas/data/mascotas_repository.dart';
 import '../features/mascotas/domain/mascota.dart';
+import '../features/mascotas/presentation/foto_mascota.dart';
 import '../shared/colores_petcard.dart';
 import '../shell/rutas.dart';
 
@@ -52,7 +53,11 @@ class MascotasPage extends StatelessWidget {
           for (final m in repo.mascotas)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const CircleAvatar(child: Icon(Icons.pets)),
+              leading: FotoMascota(
+                fotoPath: m.fotoPath,
+                size: 40,
+                tamanoIcono: 22,
+              ),
               title: Text(m.nombre,
                   style: const TextStyle(fontWeight: FontWeight.bold)),
               subtitle: Text(_proximo(repo, m)),
