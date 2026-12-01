@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../../shared/colores_petcard.dart';
@@ -43,14 +44,22 @@ class FotoMascota extends StatelessWidget {
       ),
       child: ruta == null
           ? placeholder
-          : Image.file(
-              File(ruta),
-              width: size,
-              height: size,
-              fit: BoxFit.cover,
-              cacheWidth: 1024,
-              errorBuilder: (context, error, stackTrace) => placeholder,
-            ),
+          : (kIsWeb
+              ? Image.network(
+                  ruta,
+                  width: size,
+                  height: size,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => placeholder,
+                )
+              : Image.file(
+                  File(ruta),
+                  width: size,
+                  height: size,
+                  fit: BoxFit.cover,
+                  cacheWidth: 1024,
+                  errorBuilder: (context, error, stackTrace) => placeholder,
+                )),
     );
   }
 }

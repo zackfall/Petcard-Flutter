@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -46,10 +47,22 @@ class AgregarMascotaPage extends StatelessWidget {
 Future<void> _elegirFoto(AgregarMascotaViewModel vm) async {
   final elegida = await ImagePicker().pickImage(source: ImageSource.gallery);
   if (elegida == null) return;
+
+  // En Chrome no hay carpetas internas de la app: se usa la ruta tal cual.
+  if (kIsWeb) {
+    vm.onFotoChange(elegida.path);
+    return;
+  }
+
   final anterior = vm.estado.fotoPath;
-  final destino = await FotoStore.copiarFoto(elegida.path);
-  await FotoStore.borrarFoto(anterior);
-  vm.onFotoChange(destino);
+  try {
+    final destino = await FotoStore.copiarFoto(elegida.path);
+    await FotoStore.borrarFoto(anterior);
+    vm.onFotoChange(destino);
+  } catch (_) {
+    // Si no se pudo copiar, se usa la ruta original para no perder la foto.
+    vm.onFotoChange(elegida.path);
+  }
 }
 
 /// Vista SIN estado del formulario. Recibe estado inmutable + callbacks;
