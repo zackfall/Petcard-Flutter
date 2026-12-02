@@ -113,10 +113,9 @@ class NuevoEventoViewModel extends ChangeNotifier {
     _estado = _estado.copyWith(
       mascotas: mascotas,
       // Si la mascota elegida desaparece, limpiar la selección.
-      mascotaId: () =>
-          elegida != null && mascotas.any((m) => m.id == elegida)
-              ? elegida
-              : null,
+      mascotaId: () => elegida != null && mascotas.any((m) => m.id == elegida)
+          ? elegida
+          : null,
     );
     notifyListeners();
   }
@@ -174,7 +173,8 @@ class NuevoEventoViewModel extends ChangeNotifier {
           proxima: actual.proxima,
         ),
       );
-      final nombre = actual.mascotas
+      final nombre =
+          actual.mascotas
               .where((m) => m.id == actual.mascotaId)
               .firstOrNull
               ?.nombre ??

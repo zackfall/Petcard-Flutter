@@ -6,7 +6,8 @@ class PrivacidadUiState {
   const PrivacidadUiState({
     this.titulo = 'Privacidad de datos',
     this.encabezado = 'Tus datos se guardan localmente',
-    this.descripcion = 'PetCard usa Room para almacenar mascotas, eventos y '
+    this.descripcion =
+        'PetCard usa Room para almacenar mascotas, eventos y '
         'salud directamente en tu dispositivo.',
     this.puntos = const [
       'No requiere cuenta ni inicio de sesión.',

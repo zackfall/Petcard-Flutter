@@ -6,7 +6,17 @@ import 'package:petcard/shell/petcard_bottom_bar.dart';
 import 'package:petcard/shell/petcard_shell.dart';
 import 'package:petcard/shell/rutas.dart';
 
+import 'auth_falso.dart';
+import 'mascotas_repository_impl.dart';
+
 void main() {
+  /// App con sesión iniciada (el router protege las rutas) y datos en memoria:
+  /// en producción esos papeles los tiene Supabase.
+  Widget app() => PetCardApp(
+        auth: AuthRepositoryFalso(autenticado: true),
+        mascotas: MascotasRepositoryImpl(),
+      );
+
   Finder enAppBar(String texto) => find.descendant(
         of: find.byType(AppBar),
         matching: find.text(texto),
@@ -19,7 +29,7 @@ void main() {
 
   testWidgets('muestra AppBar con título PetCard y las 4 pestañas',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const PetCardApp());
+    await tester.pumpWidget(app());
 
     expect(enAppBar('PetCard'), findsOneWidget);
     expect(find.byType(NavigationBar), findsOneWidget);
@@ -41,7 +51,7 @@ void main() {
 
   testWidgets('cambia de pestaña y actualiza el título del AppBar',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const PetCardApp());
+    await tester.pumpWidget(app());
 
     await tester.tap(find.text('Calendario'));
     await tester.pumpAndSettle();
@@ -52,7 +62,7 @@ void main() {
 
   testWidgets('Configuración se apila con botón atrás y vuelve al inicio',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const PetCardApp());
+    await tester.pumpWidget(app());
 
     await tester.tap(find.byIcon(Icons.settings));
     await tester.pumpAndSettle();

@@ -22,10 +22,7 @@ class MascotaItem {
 /// Estado único de la pantalla Mascotas.
 @immutable
 class MascotasUiState {
-  const MascotasUiState({
-    this.mascotas = const [],
-    this.cargando = true,
-  });
+  const MascotasUiState({this.mascotas = const [], this.cargando = true});
 
   final List<MascotaItem> mascotas;
   final bool cargando;
@@ -48,29 +45,26 @@ class MascotasViewModel extends ChangeNotifier {
       cargando: false,
       mascotas: [
         for (final m in _repositorio.mascotas)
-          MascotaItem(
-            id: m.id,
-            nombre: m.nombre,
-            proximo: _proximo(m.id, hoy),
-          ),
+          MascotaItem(id: m.id, nombre: m.nombre, proximo: _proximo(m.id, hoy)),
       ],
     );
   }
 
   String _proximo(int mascotaId, DateTime hoy) {
-    final futuros = _repositorio
-        .eventosDeMascota(mascotaId)
-        .where((e) => !e.hecho && !e.fecha.isBefore(hoy))
-        .toList()
-      ..sort((a, b) => a.fecha.compareTo(b.fecha));
+    final futuros =
+        _repositorio
+            .eventosDeMascota(mascotaId)
+            .where((e) => !e.hecho && !e.fecha.isBefore(hoy))
+            .toList()
+          ..sort((a, b) => a.fecha.compareTo(b.fecha));
     if (futuros.isEmpty) return 'Sin seguimientos';
     final fecha = futuros.first.fecha;
     final dias = fecha.difference(hoy).inDays;
     final cuando = dias == 0
         ? 'Hoy'
         : dias == 1
-            ? 'Mañana'
-            : '${fecha.day}/${fecha.month}';
+        ? 'Mañana'
+        : '${fecha.day}/${fecha.month}';
     return 'Próx. Seguimiento: $cuando';
   }
 

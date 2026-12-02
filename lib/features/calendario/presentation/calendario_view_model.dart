@@ -99,8 +99,10 @@ class CalendarioViewModel extends ChangeNotifier {
       diaSeleccionado: _dia,
       eventos: eventos
           .where((e) => e.fecha == _dia)
-          .map((e) =>
-              e.aItem(_repositorio.mascotaPorId(e.mascotaId)?.nombre ?? '?'))
+          .map(
+            (e) =>
+                e.aItem(_repositorio.mascotaPorId(e.mascotaId)?.nombre ?? '?'),
+          )
           .toList(),
       cargando: false,
     );
@@ -146,7 +148,9 @@ class CalendarioViewModel extends ChangeNotifier {
     if (evento == null) return null;
     if (evento.proxima == null) {
       final proxima = evento.fecha;
-      await _repositorio.actualizarEvento(evento.copyWith(proxima: () => proxima));
+      await _repositorio.actualizarEvento(
+        evento.copyWith(proxima: () => proxima),
+      );
       final trigger = proxima.add(
         Duration(minutes: evento.horaMinutos ?? 9 * 60),
       );
@@ -178,13 +182,15 @@ class CalendarioViewModel extends ChangeNotifier {
     ];
     for (var dia = 1; dia <= diasEnMes; dia++) {
       final fecha = inicioDia(anio, mes, dia);
-      celdas.add(CeldaDia(
-        numero: dia,
-        fecha: fecha,
-        tieneEventos: diasConEvento.contains(fecha),
-        esHoy: fecha == hoy,
-        seleccionado: fecha == diaSeleccionado,
-      ));
+      celdas.add(
+        CeldaDia(
+          numero: dia,
+          fecha: fecha,
+          tieneEventos: diasConEvento.contains(fecha),
+          esHoy: fecha == hoy,
+          seleccionado: fecha == diaSeleccionado,
+        ),
+      );
     }
     return celdas;
   }

@@ -18,9 +18,8 @@ class CalendarioPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (ctx) => CalendarioViewModel(
-        repositorio: ctx.read<MascotasRepository>(),
-      ),
+      create: (ctx) =>
+          CalendarioViewModel(repositorio: ctx.read<MascotasRepository>()),
       child: Consumer<CalendarioViewModel>(
         builder: (context, vm, _) => _CalendarioContent(
           estado: vm.estado,
@@ -119,10 +118,7 @@ class _CalendarioContent extends StatelessWidget {
               for (final celda in celdas.skip(i).take(7))
                 Expanded(
                   child: Center(
-                    child: _CeldaDia(
-                      celda: celda,
-                      onElegido: onDiaElegido,
-                    ),
+                    child: _CeldaDia(celda: celda, onElegido: onDiaElegido),
                   ),
                 ),
               for (var j = celdas.skip(i).take(7).length; j < 7; j++)
@@ -183,8 +179,8 @@ class _CeldaDia extends StatelessWidget {
     final fondo = celda.seleccionado
         ? tema.colorScheme.primaryContainer
         : celda.esHoy
-            ? tema.colorScheme.secondaryContainer
-            : tema.colorScheme.surface;
+        ? tema.colorScheme.secondaryContainer
+        : tema.colorScheme.surface;
 
     return SizedBox(
       width: 40,

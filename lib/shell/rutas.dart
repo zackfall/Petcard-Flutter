@@ -1,28 +1,48 @@
+/// Catálogo de rutas: paths de go_router (siempre con "/" inicial) que usan
+/// el router, el shell y las páginas para navegar con `context.push/go`.
 abstract final class Rutas {
-  static const inicio = 'inicio';
-  static const mascotas = 'mascotas';
-  static const eventosPendientes = 'eventos_pendientes';
-  static const calendario = 'calendario';
-  static const configuracion = 'configuracion';
-  static const privacidad = 'privacidad';
-  static const acerca = 'acerca';
-  static const agregarMascota = 'agregar_mascota';
-  static const perfilMascota = 'perfil_mascota';
-  static const nuevoEvento = 'nuevo_evento';
+  // --- Acceso (fuera del shell: sin AppBar de la app ni pestañas) ---
+  static const ingreso = '/ingreso';
+  static const registro = '/registro';
+
+  // --- Pestañas principales (rutas raíz, sin botón atrás) ---
+  static const inicio = '/inicio';
+  static const mascotas = '/mascotas';
+  static const eventosPendientes = '/eventos_pendientes';
+  static const calendario = '/calendario';
+
+  // --- Pantallas apiladas (con botón atrás) ---
+  static const configuracion = '/configuracion';
+  static const privacidad = '/privacidad';
+  static const acerca = '/acerca';
+  static const agregarMascota = '/agregar_mascota';
+  static const nuevoEvento = '/nuevo_evento';
+
+  /// Patrón de la ruta con parámetro (para declarar la GoRoute) y la función
+  /// que arma la ruta concreta: `context.push(Rutas.perfilMascota(7))`.
+  static const perfilMascotaPatron = '/perfil_mascota/:id';
+  static String perfilMascota(int id) => '/perfil_mascota/$id';
 
   static const rutasRaiz = {inicio, mascotas, eventosPendientes, calendario};
 
-  static String titulo(String? ruta) => switch (ruta) {
-        inicio => 'PetCard',
-        mascotas => 'Mascotas',
-        eventosPendientes => 'Evento de Salud',
-        calendario => 'Calendario',
-        configuracion => 'Configuración',
-        privacidad => 'Privacidad de datos',
-        acerca => 'Acerca de PetCard',
-        agregarMascota => 'Agregar Mascota',
-        perfilMascota => 'Perfil de Mascota',
-        nuevoEvento => 'Nuevo Evento',
-        _ => 'PetCard',
-      };
+  /// Título del AppBar para una ruta (con o sin "/" inicial, con o sin
+  /// parámetros). Lo que no se conoce muestra el título de la app.
+  static String titulo(String? ruta) {
+    final limpia = ruta == null
+        ? ''
+        : (ruta.startsWith('/') ? ruta.substring(1) : ruta);
+    if (limpia.startsWith('perfil_mascota/')) return 'Perfil de Mascota';
+    return switch (limpia) {
+      'inicio' => 'PetCard',
+      'mascotas' => 'Mascotas',
+      'eventos_pendientes' => 'Evento de Salud',
+      'calendario' => 'Calendario',
+      'configuracion' => 'Configuración',
+      'privacidad' => 'Privacidad de datos',
+      'acerca' => 'Acerca de PetCard',
+      'agregar_mascota' => 'Agregar Mascota',
+      'nuevo_evento' => 'Nuevo Evento',
+      _ => 'PetCard',
+    };
+  }
 }

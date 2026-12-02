@@ -37,7 +37,9 @@ class Notificaciones {
           android: AndroidInitializationSettings('@mipmap/ic_launcher'),
           iOS: DarwinInitializationSettings(),
           macOS: DarwinInitializationSettings(),
-          linux: LinuxInitializationSettings(defaultActionName: 'Abrir PetCard'),
+          linux: LinuxInitializationSettings(
+            defaultActionName: 'Abrir PetCard',
+          ),
           windows: WindowsInitializationSettings(
             appName: 'PetCard',
             appUserModelId: 'com.petcard.petcard',
@@ -48,7 +50,8 @@ class Notificaciones {
       // Android 13+: el permiso de notificaciones se pide en runtime.
       await _plugin
           .resolvePlatformSpecificImplementation<
-              AndroidFlutterLocalNotificationsPlugin>()
+            AndroidFlutterLocalNotificationsPlugin
+          >()
           ?.requestNotificationsPermission();
       _listo = true;
     } catch (_) {
@@ -70,7 +73,9 @@ class Notificaciones {
       await _plugin.zonedSchedule(
         id: eventoId,
         title: titulo,
-        body: detalle.isEmpty ? 'Tienes un evento de salud pendiente.' : detalle,
+        body: detalle.isEmpty
+            ? 'Tienes un evento de salud pendiente.'
+            : detalle,
         scheduledDate: tz.TZDateTime.from(trigger, tz.local),
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(

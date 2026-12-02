@@ -50,10 +50,9 @@ class InicioViewModel extends ChangeNotifier {
     final hoy = hoyInicio();
     final eventos = _repositorio.eventos;
 
-    final proximos = eventos
-        .where((e) => !e.hecho && !e.fecha.isBefore(hoy))
-        .toList()
-      ..sort((a, b) => a.fecha.compareTo(b.fecha));
+    final proximos =
+        eventos.where((e) => !e.hecho && !e.fecha.isBefore(hoy)).toList()
+          ..sort((a, b) => a.fecha.compareTo(b.fecha));
     final historial = eventos.where((e) => e.hecho).toList()
       ..sort((a, b) => b.fecha.compareTo(a.fecha));
 
@@ -65,7 +64,8 @@ class InicioViewModel extends ChangeNotifier {
       proximos: [
         for (final e in proximos.take(3))
           InicioEventoItem(
-            titulo: '${e.titulo} • ${_dia(e.fecha, hoy)}'
+            titulo:
+                '${e.titulo} • ${_dia(e.fecha, hoy)}'
                 '${e.horaMinutos != null ? ', ${_hora(e.horaMinutos!)}' : ''}',
             mascota: mascota(e.mascotaId),
           ),
@@ -87,9 +87,11 @@ class InicioViewModel extends ChangeNotifier {
   }
 
   static String _dia(DateTime fecha, DateTime hoy) {
-    final dias = DateTime(fecha.year, fecha.month, fecha.day)
-        .difference(hoy)
-        .inDays;
+    final dias = DateTime(
+      fecha.year,
+      fecha.month,
+      fecha.day,
+    ).difference(hoy).inDays;
     if (dias == 0) return 'Hoy';
     if (dias == 1) return 'Mañana';
     return formatearFecha(fecha);

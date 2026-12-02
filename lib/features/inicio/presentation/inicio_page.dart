@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../shared/colores_petcard.dart';
@@ -15,14 +16,13 @@ class InicioPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (ctx) => InicioViewModel(
-        repositorio: ctx.read<MascotasRepository>(),
-      ),
+      create: (ctx) =>
+          InicioViewModel(repositorio: ctx.read<MascotasRepository>()),
       child: Consumer<InicioViewModel>(
         builder: (context, vm, _) => _InicioContent(
           estado: vm.estado,
-          onVerTodos: () => Navigator.of(context)
-              .pushNamedAndRemoveUntil(Rutas.eventosPendientes, (_) => false),
+          // Igual que antes: quita la pila y deja la pestaña Salud activa.
+          onVerTodos: () => context.go(Rutas.eventosPendientes),
         ),
       ),
     );
@@ -44,12 +44,14 @@ class _InicioContent extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        Text('Próximos Eventos de Salud',
-            style: tema.textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.bold)),
+        Text(
+          'Próximos Eventos de Salud',
+          style: tema.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
         const SizedBox(height: 8),
-        if (estado.proximos.isEmpty)
-          const Text('No tienes eventos próximos.'),
+        if (estado.proximos.isEmpty) const Text('No tienes eventos próximos.'),
         for (final e in estado.proximos)
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -65,14 +67,14 @@ class _InicioContent extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text('Historial Reciente',
-                  style: tema.textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold)),
+              child: Text(
+                'Historial Reciente',
+                style: tema.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
-            TextButton(
-              onPressed: onVerTodos,
-              child: const Text('Ver todos'),
-            ),
+            TextButton(onPressed: onVerTodos, child: const Text('Ver todos')),
           ],
         ),
         if (estado.historial.isEmpty) const Text('Aún no hay historial.'),

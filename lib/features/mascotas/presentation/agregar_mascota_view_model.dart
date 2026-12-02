@@ -103,8 +103,8 @@ class AgregarMascotaViewModel extends ChangeNotifier {
   void onRazaChange(String valor) => _cambiar((e) => e.copyWith(raza: valor));
 
   void onEdadChange(String valor) => _cambiar(
-        (e) => e.copyWith(edadAnos: valor.replaceAll(RegExp(r'[^0-9]'), '')),
-      );
+    (e) => e.copyWith(edadAnos: valor.replaceAll(RegExp(r'[^0-9]'), '')),
+  );
 
   void onPesoChange(String valor) =>
       _cambiar((e) => e.copyWith(pesoKg: formatearPeso(valor)));

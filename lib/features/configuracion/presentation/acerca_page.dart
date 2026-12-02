@@ -54,8 +54,9 @@ class _AcercaContent extends StatelessWidget {
                           width: 110,
                           child: Text(
                             dato.etiqueta,
-                            style: tema.textTheme.labelMedium
-                                ?.copyWith(color: colorSecundario),
+                            style: tema.textTheme.labelMedium?.copyWith(
+                              color: colorSecundario,
+                            ),
                           ),
                         ),
                         Expanded(

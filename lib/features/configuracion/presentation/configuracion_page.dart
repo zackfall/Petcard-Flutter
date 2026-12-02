@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../shell/rutas.dart';
 import '../../../shared/titulo_seccion.dart';
+import '../../auth/data/auth_repository.dart';
 import '../data/ajustes_repository.dart';
 import 'configuracion_view_model.dart';
 
@@ -21,17 +23,16 @@ class ConfiguracionPage extends StatelessWidget {
       create: (ctx) => ConfiguracionViewModel(
         ajustes: ctx.read<AjustesRepository>(),
         modoOscuroSistema: modoOscuroSistema,
+        auth: ctx.read<AuthRepository>(),
       ),
       child: Consumer<ConfiguracionViewModel>(
         builder: (context, vm, _) => _ConfiguracionContent(
           estado: vm.estado,
           onModoOscuroChange: vm.onModoOscuroChange,
           onNotificacionesPushChange: vm.onNotificacionesPushChange,
-          onPrivacidad: () => Navigator.of(context).pushNamed(Rutas.privacidad),
-          onAcerca: () => Navigator.of(context).pushNamed(Rutas.acerca),
-          onCerrarSesion: () {
-            // Pendiente: aún no hay usuarios en la app.
-          },
+          onPrivacidad: () => context.push(Rutas.privacidad),
+          onAcerca: () => context.push(Rutas.acerca),
+          onCerrarSesion: vm.onCerrarSesion,
         ),
       ),
     );
@@ -147,10 +148,7 @@ class _FilaAjuste extends StatelessWidget {
             Icon(icono, color: Theme.of(context).colorScheme.primary),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(
-                titulo,
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
+              child: Text(titulo, style: Theme.of(context).textTheme.bodyLarge),
             ),
             trailing,
           ],

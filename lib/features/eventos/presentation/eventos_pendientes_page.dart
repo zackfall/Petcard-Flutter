@@ -23,7 +23,10 @@ class EventosPendientesPage extends StatelessWidget {
           estado: vm.estado,
           onHecho: vm.onHecho,
           onEliminar: vm.onEliminar,
-          onCrearEvento: () => NuevoEventoPage.abrir(context),
+          onCrearEvento: () => NuevoEventoPage.abrir(
+            context,
+            hayMascotas: vm.estado.hayMascotas,
+          ),
         ),
       ),
     );

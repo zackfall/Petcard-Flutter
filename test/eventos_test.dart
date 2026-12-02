@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:petcard/features/calendario/presentation/calendario_view_model.dart';
 import 'package:petcard/features/eventos/presentation/eventos_pendientes_view_model.dart';
 import 'package:petcard/features/eventos/presentation/nuevo_evento_view_model.dart';
-import 'package:petcard/features/mascotas/data/mascotas_repository_impl.dart';
 import 'package:petcard/features/mascotas/domain/evento.dart';
+import 'mascotas_repository_impl.dart';
 import 'package:petcard/features/mascotas/domain/mascota.dart';
 import 'package:petcard/shared/fechas.dart';
 

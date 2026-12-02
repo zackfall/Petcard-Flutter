@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../shared/colores_petcard.dart';
@@ -15,19 +16,15 @@ class MascotasPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (ctx) => MascotasViewModel(
-        repositorio: ctx.read<MascotasRepository>(),
-      ),
+      create: (ctx) =>
+          MascotasViewModel(repositorio: ctx.read<MascotasRepository>()),
       child: Consumer<MascotasViewModel>(
         builder: (context, vm, _) => _MascotasContent(
           estado: vm.estado,
-          onAgregar: () =>
-              Navigator.of(context).pushNamed(Rutas.agregarMascota),
+          onAgregar: () => context.push(Rutas.agregarMascota),
           // Igual que en Kotlin: "Editar" abre el perfil.
-          onAbrirPerfil: (id) => Navigator.of(context)
-              .pushNamed(Rutas.perfilMascota, arguments: id),
-          onNuevoEvento: () =>
-              Navigator.of(context).pushNamed(Rutas.nuevoEvento),
+          onAbrirPerfil: (id) => context.push(Rutas.perfilMascota(id)),
+          onNuevoEvento: () => context.push(Rutas.nuevoEvento),
           onEliminar: vm.onEliminar,
         ),
       ),
@@ -67,9 +64,13 @@ class _MascotasContent extends StatelessWidget {
             child: TextButton.icon(
               onPressed: onAgregar,
               icon: const Icon(Icons.add, color: verdePetCard),
-              label: const Text('Agregar Mascota',
-                  style: TextStyle(
-                      color: verdePetCard, fontWeight: FontWeight.w600)),
+              label: const Text(
+                'Agregar Mascota',
+                style: TextStyle(
+                  color: verdePetCard,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -81,8 +82,10 @@ class _MascotasContent extends StatelessWidget {
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const CircleAvatar(child: Icon(Icons.pets)),
-              title: Text(m.nombre,
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
+              title: Text(
+                m.nombre,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               subtitle: Text(m.proximo),
               onTap: () => onAbrirPerfil(m.id),
               trailing: Row(

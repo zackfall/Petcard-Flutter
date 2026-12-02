@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../shared/colores_petcard.dart';
@@ -26,8 +27,7 @@ class PerfilMascotaPage extends StatelessWidget {
       child: Consumer<PerfilMascotaViewModel>(
         builder: (context, vm, _) => _PerfilMascotaContent(
           estado: vm.estado,
-          onNuevoEvento: () =>
-              Navigator.of(context).pushNamed(Rutas.nuevoEvento),
+          onNuevoEvento: () => context.push(Rutas.nuevoEvento),
         ),
       ),
     );
@@ -120,7 +120,8 @@ class _PerfilMascotaContent extends StatelessWidget {
                     ),
                   ),
                 ),
-              for (final evento in estado.eventos) _ItemHistorial(evento: evento),
+              for (final evento in estado.eventos)
+                _ItemHistorial(evento: evento),
             ],
           ],
         ),

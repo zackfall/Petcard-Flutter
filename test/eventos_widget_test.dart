@@ -4,7 +4,17 @@ import 'package:petcard/features/mascotas/domain/evento.dart';
 import 'package:petcard/main.dart';
 import 'package:petcard/shared/fechas.dart';
 
+import 'auth_falso.dart';
+import 'mascotas_repository_impl.dart';
+
 void main() {
+  /// App con sesión iniciada y datos en memoria (en producción los aporta
+  /// Supabase): el router exige sesión para entrar al shell.
+  Widget app() => PetCardApp(
+        auth: AuthRepositoryFalso(autenticado: true),
+        mascotas: MascotasRepositoryImpl(),
+      );
+
   Finder enAppBar(String texto) => find.descendant(
         of: find.byType(AppBar),
         matching: find.text(texto),
@@ -34,7 +44,7 @@ void main() {
 
   testWidgets('sin mascotas, el FAB y el "+" piden crear una mascota primero',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const PetCardApp());
+    await tester.pumpWidget(app());
 
     await tester.tap(find.text('Salud'));
     await tester.pumpAndSettle();
@@ -71,7 +81,7 @@ void main() {
 
   testWidgets('flujo completo: mascota → evento → hecho → historial en Inicio',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const PetCardApp());
+    await tester.pumpWidget(app());
     await crearMascota(tester);
 
     // Nuevo evento desde el tab Salud.
@@ -115,7 +125,7 @@ void main() {
 
   testWidgets('Calendario muestra el mes actual y los eventos del día',
       (WidgetTester tester) async {
-    await tester.pumpWidget(const PetCardApp());
+    await tester.pumpWidget(app());
     await crearMascota(tester);
 
     // Crear un evento para hoy (fecha por defecto del formulario).
@@ -177,7 +187,7 @@ void main() {
   });
 
   testWidgets('perfil y mascotas abren Nuevo Evento', (WidgetTester tester) async {
-    await tester.pumpWidget(const PetCardApp());
+    await tester.pumpWidget(app());
     await crearMascota(tester);
 
     // Desde el "+" de la lista de mascotas.

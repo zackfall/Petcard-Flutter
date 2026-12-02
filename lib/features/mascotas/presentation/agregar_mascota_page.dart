@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import '../../../shared/colores_petcard.dart';
+import '../../../shell/navegacion.dart';
 import '../data/foto_store.dart';
 import '../data/mascotas_repository.dart';
 import 'agregar_mascota_view_model.dart';
@@ -19,9 +20,8 @@ class AgregarMascotaPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (ctx) => AgregarMascotaViewModel(
-        repositorio: ctx.read<MascotasRepository>(),
-      ),
+      create: (ctx) =>
+          AgregarMascotaViewModel(repositorio: ctx.read<MascotasRepository>()),
       child: Consumer<AgregarMascotaViewModel>(
         builder: (context, vm, _) => _AgregarMascotaContent(
           estado: vm.estado,
@@ -33,7 +33,7 @@ class AgregarMascotaPage extends StatelessWidget {
           onElegirFoto: () => _elegirFoto(vm),
           onGuardar: () async {
             final guardada = await vm.onGuardar();
-            if (guardada && context.mounted) Navigator.of(context).pop();
+            if (guardada && context.mounted) volverAtras(context);
           },
         ),
       ),
@@ -196,9 +196,7 @@ class _CampoTexto extends StatelessWidget {
           inputFormatters: inputFormatters,
           decoration: InputDecoration(
             hintText: placeholder,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           ),
         ),
       ],

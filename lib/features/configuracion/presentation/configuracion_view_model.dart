@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../auth/data/auth_repository.dart';
 import '../data/ajustes_repository.dart';
 
 /// Estado único de la pantalla Configuración.
@@ -30,12 +31,14 @@ class ConfiguracionViewModel extends ChangeNotifier {
   ConfiguracionViewModel({
     required AjustesRepository ajustes,
     required bool modoOscuroSistema,
-  })  : _ajustes = ajustes,
-        _estado = ConfiguracionUiState(
-          modoOscuro: ajustes.modoOscuro ?? modoOscuroSistema,
-        );
+    required this._auth,
+  }) : _ajustes = ajustes,
+       _estado = ConfiguracionUiState(
+         modoOscuro: ajustes.modoOscuro ?? modoOscuroSistema,
+       );
 
   final AjustesRepository _ajustes;
+  final AuthRepository _auth;
   ConfiguracionUiState _estado;
 
   ConfiguracionUiState get estado => _estado;
@@ -50,4 +53,8 @@ class ConfiguracionViewModel extends ChangeNotifier {
     _estado = _estado.copyWith(notificacionesPush: activas);
     notifyListeners();
   }
+
+  /// Cierra la sesión: el repositorio notifica y el router redirige al
+  /// acceso (refreshListenable + guard de rutas).
+  Future<void> onCerrarSesion() => _auth.cerrarSesion();
 }
