@@ -9,10 +9,15 @@ class PendientesUiState {
   const PendientesUiState({
     this.eventos = const [],
     this.cargando = true,
+    this.hayMascotas = false,
   });
 
   final List<EventoItem> eventos;
   final bool cargando;
+
+  /// Decide si "Nuevo evento" abre el formulario o el popup de
+  /// "Aún no tienes mascotas" (la vista no consulta el repositorio).
+  final bool hayMascotas;
 }
 
 class EventosPendientesViewModel extends ChangeNotifier {
@@ -31,8 +36,12 @@ class EventosPendientesViewModel extends ChangeNotifier {
   PendientesUiState _leer() {
     return PendientesUiState(
       cargando: false,
+      hayMascotas: _repositorio.mascotas.isNotEmpty,
       eventos: _repositorio.pendientes
-          .map((e) => e.aItem(_repositorio.mascotaPorId(e.mascotaId)?.nombre ?? '?'))
+          .map(
+            (e) =>
+                e.aItem(_repositorio.mascotaPorId(e.mascotaId)?.nombre ?? '?'),
+          )
           .toList(),
     );
   }

@@ -16,8 +16,9 @@ String formatearPeso(String valor) {
   if (partes.length == 1) return partes[0];
 
   final decimales = partes.skip(1).join();
-  final dosDecimales =
-      decimales.length > 2 ? decimales.substring(0, 2) : decimales;
+  final dosDecimales = decimales.length > 2
+      ? decimales.substring(0, 2)
+      : decimales;
   // "4." se conserva para que el usuario pueda seguir escribiendo decimales.
   return dosDecimales.isEmpty ? '${partes[0]}.' : '${partes[0]}.$dosDecimales';
 }

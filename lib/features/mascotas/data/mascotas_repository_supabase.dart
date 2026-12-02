@@ -1,0 +1,228 @@
+import 'package:supabase_flutter/supabase_flutter.dart' as sb;
+
+import '../domain/evento.dart';
+import '../domain/mascota.dart';
+import 'mascotas_repository.dart';
+
+/// Implementación remota de [MascotasRepository] sobre Supabase (Postgrest).
+///
+/// No hay persistencia local de negocio: las tablas `mascotas` y `eventos`
+/// viven en el backend y solo se mantienen en memoria como caché de lectura
+/// (los getters del contrato son síncronos), recargada con [cargar].
+class MascotasRepositorySupabase extends MascotasRepository {
+  MascotasRepositorySupabase({sb.SupabaseClient? cliente})
+    : _supabase = cliente ?? sb.Supabase.instance.client;
+
+  final sb.SupabaseClient _supabase;
+
+  List<Mascota> _mascotas = [];
+  List<Evento> _eventos = [];
+
+  @override
+  List<Mascota> get mascotas => List.unmodifiable(_mascotas);
+
+  @override
+  List<Evento> get eventos => List.unmodifiable(_eventos);
+
+  /// Descarga los datos del usuario de Supabase (o los limpia si cerró
+  /// sesión). Lo llama `main()` al arrancar y al cambiar la sesión.
+  @override
+  Future<void> cargar() async {
+    final usuario = _supabase.auth.currentUser;
+    if (usuario == null) {
+      _mascotas = [];
+      _eventos = [];
+      notifyListeners();
+      return;
+    }
+    final filasMascotas = await _supabase
+        .from('mascotas')
+        .select()
+        .eq('user_id', usuario.id)
+        .order('id');
+    final filasEventos = await _supabase
+        .from('eventos')
+        .select()
+        .eq('user_id', usuario.id)
+        .order('fecha');
+    _mascotas = [for (final fila in filasMascotas) _mascotaDesde(fila)];
+    _eventos = [for (final fila in filasEventos) _eventoDesde(fila)];
+    notifyListeners();
+  }
+
+  @override
+  Mascota? mascotaPorId(int id) {
+    for (final m in _mascotas) {
+      if (m.id == id) return m;
+    }
+    return null;
+  }
+
+  @override
+  List<Evento> eventosDeMascota(int mascotaId) =>
+      _eventos.where((e) => e.mascotaId == mascotaId).toList();
+
+  @override
+  List<Evento> get pendientes {
+    final lista = _eventos.where((e) => !e.hecho).toList()
+      ..sort((a, b) {
+        final porFecha = a.fecha.compareTo(b.fecha);
+        if (porFecha != 0) return porFecha;
+        // Sin hora va después de los que sí tienen (ASC con null al final).
+        final ha = a.horaMinutos, hb = b.horaMinutos;
+        if (ha == null && hb == null) return 0;
+        if (ha == null) return 1;
+        if (hb == null) return -1;
+        return ha.compareTo(hb);
+      });
+    return lista;
+  }
+
+  @override
+  Evento? eventoPorId(int id) {
+    for (final e in _eventos) {
+      if (e.id == id) return e;
+    }
+    return null;
+  }
+
+  @override
+  Future<int> guardarMascota(Mascota mascota) async {
+    final usuario = _requerirUsuario();
+    final fila = await _supabase
+        .from('mascotas')
+        .insert(_filaMascota(mascota, usuario.id))
+        .select()
+        .single();
+    final guardada = _mascotaDesde(fila);
+    _mascotas = [..._mascotas, guardada];
+    notifyListeners();
+    return guardada.id;
+  }
+
+  @override
+  Future<int> guardarEvento(Evento evento) async {
+    final usuario = _requerirUsuario();
+    final fila = await _supabase
+        .from('eventos')
+        .insert(_filaEvento(evento, usuario.id))
+        .select()
+        .single();
+    final guardado = _eventoDesde(fila);
+    _eventos = [..._eventos, guardado];
+    notifyListeners();
+    return guardado.id;
+  }
+
+  @override
+  Future<void> actualizarEvento(Evento evento) async {
+    await _supabase
+        .from('eventos')
+        .update(_filaEvento(evento, null))
+        .eq('id', evento.id);
+    final i = _eventos.indexWhere((e) => e.id == evento.id);
+    if (i != -1) {
+      _eventos = [..._eventos]..[i] = evento;
+      notifyListeners();
+    }
+  }
+
+  @override
+  Future<void> eliminarEvento(int id) async {
+    await _supabase.from('eventos').delete().eq('id', id);
+    _eventos = _eventos.where((e) => e.id != id).toList();
+    notifyListeners();
+  }
+
+  @override
+  Future<void> marcarEventoHecho(int id) async {
+    await _supabase.from('eventos').update({'hecho': true}).eq('id', id);
+    final i = _eventos.indexWhere((e) => e.id == id);
+    if (i != -1) {
+      _eventos = [..._eventos]..[i] = _eventos[i].copyWith(hecho: true);
+      notifyListeners();
+    }
+  }
+
+  @override
+  Future<void> eliminarMascota(int id) async {
+    await _supabase.from('mascotas').delete().eq('id', id);
+    _mascotas = _mascotas.where((m) => m.id != id).toList();
+    _eventos = _eventos.where((e) => e.mascotaId != id).toList();
+    notifyListeners();
+  }
+
+  sb.User _requerirUsuario() {
+    final usuario = _supabase.auth.currentUser;
+    if (usuario == null) {
+      throw const MascotasException('Tu sesión expiró. Vuelve a entrar.');
+    }
+    return usuario;
+  }
+
+  // --- Mapeo fila <-> dominio ---
+
+  Map<String, dynamic> _filaMascota(Mascota m, String userId) => {
+    'user_id': userId,
+    'nombre': m.nombre,
+    'especie': m.especie,
+    'raza': m.raza,
+    'fecha_nacimiento': _fecha(m.fechaNacimiento),
+    'foto_path': m.fotoPath,
+    'peso_kg': m.pesoKg,
+  };
+
+  Map<String, dynamic> _filaEvento(Evento e, String? userId) => {
+    'user_id': ?userId,
+    'mascota_id': e.mascotaId,
+    'tipo': e.tipo.name,
+    'titulo': e.titulo,
+    'fecha': _fecha(e.fecha),
+    'hora_minutos': e.horaMinutos,
+    'lugar': e.lugar,
+    'notas': e.notas,
+    'proxima': e.proxima == null ? null : _fecha(e.proxima!),
+    'hecho': e.hecho,
+  };
+
+  Mascota _mascotaDesde(Map<String, dynamic> fila) => Mascota(
+    id: fila['id'] as int,
+    nombre: fila['nombre'] as String,
+    especie: fila['especie'] as String,
+    raza: (fila['raza'] as String?) ?? '',
+    fechaNacimiento: DateTime.parse(fila['fecha_nacimiento'] as String),
+    fotoPath: fila['foto_path'] as String?,
+    pesoKg: (fila['peso_kg'] as num?)?.toDouble(),
+  );
+
+  Evento _eventoDesde(Map<String, dynamic> fila) => Evento(
+    id: fila['id'] as int,
+    mascotaId: fila['mascota_id'] as int,
+    tipo: TipoEvento.values.byName(fila['tipo'] as String),
+    titulo: fila['titulo'] as String,
+    fecha: DateTime.parse(fila['fecha'] as String),
+    horaMinutos: fila['hora_minutos'] as int?,
+    lugar: fila['lugar'] as String?,
+    notas: fila['notas'] as String?,
+    proxima: fila['proxima'] == null
+        ? null
+        : DateTime.parse(fila['proxima'] as String),
+    hecho: fila['hecho'] as bool,
+  );
+
+  /// `date` de Postgres viaja como 'yyyy-MM-dd'.
+  static String _fecha(DateTime f) =>
+      '${f.year.toString().padLeft(4, '0')}-'
+      '${f.month.toString().padLeft(2, '0')}-'
+      '${f.day.toString().padLeft(2, '0')}';
+}
+
+/// Error de datos mostrado en las pantallas (sesión caída, red, etc.).
+class MascotasException implements Exception {
+  const MascotasException(this.mensaje);
+
+  final String mensaje;
+
+  @override
+  String toString() => mensaje;
+}

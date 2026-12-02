@@ -1,10 +1,11 @@
-import '../domain/evento.dart';
-import '../domain/mascota.dart';
-import 'mascotas_repository.dart';
+import 'package:petcard/features/mascotas/data/mascotas_repository.dart';
+import 'package:petcard/features/mascotas/domain/evento.dart';
+import 'package:petcard/features/mascotas/domain/mascota.dart';
 
-/// Implementación TEMPORAL en memoria: sirve para ver y probar las pantallas.
-/// Los datos se pierden al cerrar la app. Se reemplaza por la implementación
-/// que use el servicio remoto.
+/// Implementación en memoria SOLO para pruebas: no toca backend ni
+/// almacenamiento del dispositivo, y los datos viven mientras corre el test.
+///
+/// La app en sí usa `MascotasRepositorySupabase`.
 class MascotasRepositoryImpl extends MascotasRepository {
   final List<Mascota> _mascotas = [];
   final List<Evento> _eventos = [];
@@ -25,6 +26,10 @@ class MascotasRepositoryImpl extends MascotasRepository {
   @override
   List<Evento> eventosDeMascota(int mascotaId) =>
       _eventos.where((e) => e.mascotaId == mascotaId).toList();
+
+  /// En memoria ya "está cargado": no hay nada remoto que traer.
+  @override
+  Future<void> cargar() async {}
 
   @override
   Future<int> guardarMascota(Mascota mascota) async {

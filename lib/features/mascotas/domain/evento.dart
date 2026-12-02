@@ -12,13 +12,13 @@ enum TipoEvento {
 
 extension TipoEventoEtiqueta on TipoEvento {
   String get etiqueta => switch (this) {
-        TipoEvento.vacuna => 'Vacuna',
-        TipoEvento.desparasitacion => 'Desparasitación',
-        TipoEvento.controlVeterinario => 'Control veterinario',
-        TipoEvento.medicacion => 'Medicación',
-        TipoEvento.bano => 'Baño',
-        TipoEvento.otro => 'Otro',
-      };
+    TipoEvento.vacuna => 'Vacuna',
+    TipoEvento.desparasitacion => 'Desparasitación',
+    TipoEvento.controlVeterinario => 'Control veterinario',
+    TipoEvento.medicacion => 'Medicación',
+    TipoEvento.bano => 'Baño',
+    TipoEvento.otro => 'Otro',
+  };
 }
 
 /// Evento de salud de una mascota (equivale a `EventoEntity`).
@@ -65,17 +65,16 @@ class Evento {
     String? Function()? notas,
     DateTime? Function()? proxima,
     bool? hecho,
-  }) =>
-      Evento(
-        id: id ?? this.id,
-        mascotaId: mascotaId ?? this.mascotaId,
-        tipo: tipo ?? this.tipo,
-        titulo: titulo ?? this.titulo,
-        fecha: fecha ?? this.fecha,
-        horaMinutos: horaMinutos != null ? horaMinutos() : this.horaMinutos,
-        lugar: lugar != null ? lugar() : this.lugar,
-        notas: notas != null ? notas() : this.notas,
-        proxima: proxima != null ? proxima() : this.proxima,
-        hecho: hecho ?? this.hecho,
-      );
+  }) => Evento(
+    id: id ?? this.id,
+    mascotaId: mascotaId ?? this.mascotaId,
+    tipo: tipo ?? this.tipo,
+    titulo: titulo ?? this.titulo,
+    fecha: fecha ?? this.fecha,
+    horaMinutos: horaMinutos != null ? horaMinutos() : this.horaMinutos,
+    lugar: lugar != null ? lugar() : this.lugar,
+    notas: notas != null ? notas() : this.notas,
+    proxima: proxima != null ? proxima() : this.proxima,
+    hecho: hecho ?? this.hecho,
+  );
 }

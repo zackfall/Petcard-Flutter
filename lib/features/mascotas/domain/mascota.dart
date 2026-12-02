@@ -25,14 +25,14 @@ class Mascota {
   final double? pesoKg;
 
   Mascota copyWith({int? id}) => Mascota(
-        id: id ?? this.id,
-        nombre: nombre,
-        especie: especie,
-        raza: raza,
-        fechaNacimiento: fechaNacimiento,
-        fotoPath: fotoPath,
-        pesoKg: pesoKg,
-      );
+    id: id ?? this.id,
+    nombre: nombre,
+    especie: especie,
+    raza: raza,
+    fechaNacimiento: fechaNacimiento,
+    fotoPath: fotoPath,
+    pesoKg: pesoKg,
+  );
 
   /// Subtítulo del perfil: "Golden Retriever • 3 años".
   String get lineaPerfil {

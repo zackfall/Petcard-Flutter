@@ -15,8 +15,9 @@ class AjustesRepositoryImpl extends AjustesRepository {
   /// Lee el valor guardado. Se llama una vez en `main()` antes de `runApp`.
   Future<void> cargar() async {
     final prefs = await SharedPreferences.getInstance();
-    _modoOscuro =
-        prefs.containsKey(_claveModoOscuro) ? prefs.getBool(_claveModoOscuro) : null;
+    _modoOscuro = prefs.containsKey(_claveModoOscuro)
+        ? prefs.getBool(_claveModoOscuro)
+        : null;
     notifyListeners();
   }
 

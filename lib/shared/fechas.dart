@@ -1,11 +1,31 @@
 const _meses = [
-  'ene', 'feb', 'mar', 'abr', 'may', 'jun',
-  'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
+  'ene',
+  'feb',
+  'mar',
+  'abr',
+  'may',
+  'jun',
+  'jul',
+  'ago',
+  'sep',
+  'oct',
+  'nov',
+  'dic',
 ];
 
 const _mesesLargos = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre',
 ];
 
 /// Inicio del día de hoy (00:00 locales). Las fechas del proyecto se guardan
@@ -44,7 +64,8 @@ String formatearHora(int horaMinutos) {
 int edadEnAnos(DateTime nacimiento, {DateTime? hoy}) {
   final ahora = hoy ?? DateTime.now();
   var edad = ahora.year - nacimiento.year;
-  final aunNoCumple = ahora.month < nacimiento.month ||
+  final aunNoCumple =
+      ahora.month < nacimiento.month ||
       (ahora.month == nacimiento.month && ahora.day < nacimiento.day);
   if (aunNoCumple) edad--;
   return edad < 0 ? 0 : edad;
@@ -56,7 +77,8 @@ int edadEnAnos(DateTime nacimiento, {DateTime? hoy}) {
 DateTime nacimientoPorEdad(int edadAnos, {DateTime? hoy}) {
   final ahora = hoy ?? DateTime.now();
   final anio = ahora.year - edadAnos;
-  final diaSeguro =
-      (ahora.month == 2 && ahora.day == 29 && !esBisiesto(anio)) ? 28 : ahora.day;
+  final diaSeguro = (ahora.month == 2 && ahora.day == 29 && !esBisiesto(anio))
+      ? 28
+      : ahora.day;
   return DateTime(anio, ahora.month, diaSeguro);
 }

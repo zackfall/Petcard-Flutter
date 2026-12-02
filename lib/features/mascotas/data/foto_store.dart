@@ -7,13 +7,15 @@ import 'package:path_provider/path_provider.dart';
 abstract final class FotoStore {
   static Future<String> copiarFoto(String origen) async {
     final base = await getApplicationDocumentsDirectory();
-    final carpeta =
-        Directory('${base.path}${Platform.pathSeparator}fotos_mascotas');
+    final carpeta = Directory(
+      '${base.path}${Platform.pathSeparator}fotos_mascotas',
+    );
     if (!await carpeta.exists()) await carpeta.create(recursive: true);
 
     final punto = origen.lastIndexOf('.');
     final extension = punto >= 0 ? origen.substring(punto) : '.jpg';
-    final destino = '${carpeta.path}${Platform.pathSeparator}'
+    final destino =
+        '${carpeta.path}${Platform.pathSeparator}'
         'mascota_${DateTime.now().millisecondsSinceEpoch}$extension';
     final copia = await File(origen).copy(destino);
     return copia.path;

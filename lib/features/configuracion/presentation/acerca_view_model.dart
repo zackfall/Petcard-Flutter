@@ -16,10 +16,10 @@ class AcercaUiState {
     this.titulo = 'Acerca de PetCard',
     this.descripcion =
         'PetCard es una aplicación móvil que funciona como un carné de '
-            'vacunación y control de salud digital para mascotas, permitiendo '
-            'al dueño registrar y consultar de forma rápida y sin conexión a '
-            'internet el historial de vacunas, desparasitaciones y controles '
-            'veterinarios de su mascota.',
+        'vacunación y control de salud digital para mascotas, permitiendo '
+        'al dueño registrar y consultar de forma rápida y sin conexión a '
+        'internet el historial de vacunas, desparasitaciones y controles '
+        'veterinarios de su mascota.',
     this.contexto = const [
       DatoAcerca('Asignatura', 'Aplicaciones Móviles'),
       DatoAcerca('Universidad', 'Universidad Laica Eloy Alfaro de Manabí'),

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../notifications/notificaciones.dart';
 import '../../../shared/colores_petcard.dart';
 import '../../../shared/fechas.dart';
+import '../../../shell/navegacion.dart';
 import '../../../shell/rutas.dart';
 import '../../mascotas/data/mascotas_repository.dart';
 import '../../mascotas/domain/evento.dart';
@@ -18,12 +20,14 @@ class NuevoEventoPage extends StatelessWidget {
   /// Punto de entrada único a Nuevo Evento: si aún no hay mascotas, muestra
   /// un popup que lleva a Agregar Mascota en vez de abrir el formulario vacío.
   ///
-  /// [navigator] permite al shell pasar su Navigator interno (el contexto del
-  /// AppBar queda por encima de él); desde una página basta con `abrir(context)`.
-  static Future<void> abrir(BuildContext context, {NavigatorState? navigator}) async {
-    final nav = navigator ?? Navigator.of(context);
-    if (context.read<MascotasRepository>().mascotas.isNotEmpty) {
-      nav.pushNamed(Rutas.nuevoEvento);
+  /// Quien llama (el shell o la página de pendientes) entrega [hayMascotas]
+  /// desde su ViewModel: aquí no se consulta el repositorio.
+  static Future<void> abrir(
+    BuildContext context, {
+    required bool hayMascotas,
+  }) async {
+    if (hayMascotas) {
+      context.push(Rutas.nuevoEvento);
       return;
     }
     final irAgregar = await showDialog<bool>(
@@ -45,15 +49,16 @@ class NuevoEventoPage extends StatelessWidget {
         ],
       ),
     );
-    if (irAgregar == true) nav.pushNamed(Rutas.agregarMascota);
+    if (irAgregar == true && context.mounted) {
+      context.push(Rutas.agregarMascota);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (ctx) => NuevoEventoViewModel(
-        repositorio: ctx.read<MascotasRepository>(),
-      ),
+      create: (ctx) =>
+          NuevoEventoViewModel(repositorio: ctx.read<MascotasRepository>()),
       child: Consumer<NuevoEventoViewModel>(
         builder: (context, vm, _) => _NuevoEventoContent(
           estado: vm.estado,
@@ -77,7 +82,7 @@ class NuevoEventoPage extends StatelessWidget {
                 trigger: trigger,
               );
             }
-            if (context.mounted) Navigator.of(context).pop();
+            if (context.mounted) volverAtras(context);
           },
         ),
       ),
@@ -122,7 +127,9 @@ class _NuevoEventoContent extends StatelessWidget {
       firstDate: _primeraFecha,
       lastDate: _ultimaFecha,
     );
-    if (elegida != null) onFechaChange(DateTime(elegida.year, elegida.month, elegida.day));
+    if (elegida != null) {
+      onFechaChange(DateTime(elegida.year, elegida.month, elegida.day));
+    }
   }
 
   /// Diálogo de hora con las tres salidas del diseño: OK, Sin hora, Cancelar.
@@ -213,10 +220,14 @@ class _NuevoEventoContent extends StatelessWidget {
           // --- Mascota ---
           // DropdownButton controlado (no FormField): el estado del VM manda
           // y puede limpiar la selección si la mascota desaparece.
+          // El hint vive DENTRO del DropdownButton (el child del decorator),
+          // así que con la etiqueta "inline" (vacío + sin foco) ambas caen en
+          // el mismo sitio y se enciman: forzamos la etiqueta a flotar siempre.
           InputDecorator(
             decoration: InputDecoration(
               labelText: 'Mascota',
               border: borde,
+              floatingLabelBehavior: FloatingLabelBehavior.always,
             ),
             isEmpty: estado.mascotaId == null,
             child: DropdownButtonHideUnderline(
@@ -251,6 +262,7 @@ class _NuevoEventoContent extends StatelessWidget {
             decoration: InputDecoration(
               labelText: 'Tipo de Evento',
               border: borde,
+              floatingLabelBehavior: FloatingLabelBehavior.always,
             ),
             isEmpty: estado.tipo == null,
             child: DropdownButtonHideUnderline(
