@@ -9,6 +9,7 @@ import '../../../shell/navegacion.dart';
 import '../../../shell/rutas.dart';
 import '../../mascotas/data/mascotas_repository.dart';
 import '../../mascotas/domain/evento.dart';
+import '../../veterinarias/data/veterinarias_repository.dart';
 import 'nuevo_evento_view_model.dart';
 
 /// Contenedor CON estado de Nuevo Evento (diseño screen-container-4):
@@ -57,12 +58,15 @@ class NuevoEventoPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (ctx) =>
-          NuevoEventoViewModel(repositorio: ctx.read<MascotasRepository>()),
+      create: (ctx) => NuevoEventoViewModel(
+        repositorio: ctx.read<MascotasRepository>(),
+        veterinarias: ctx.read<VeterinariasRepository>(),
+      ),
       child: Consumer<NuevoEventoViewModel>(
         builder: (context, vm, _) => _NuevoEventoContent(
           estado: vm.estado,
           onMascotaChange: vm.onMascotaChange,
+          onVeterinariaChange: vm.onVeterinariaChange,
           onTituloChange: vm.onTituloChange,
           onTipoChange: vm.onTipoChange,
           onFechaChange: vm.onFechaChange,
@@ -96,6 +100,7 @@ class _NuevoEventoContent extends StatelessWidget {
   const _NuevoEventoContent({
     required this.estado,
     required this.onMascotaChange,
+    required this.onVeterinariaChange,
     required this.onTituloChange,
     required this.onTipoChange,
     required this.onFechaChange,
@@ -108,6 +113,7 @@ class _NuevoEventoContent extends StatelessWidget {
 
   final NuevoEventoUiState estado;
   final ValueChanged<int?> onMascotaChange;
+  final ValueChanged<int?> onVeterinariaChange;
   final ValueChanged<String> onTituloChange;
   final ValueChanged<TipoEvento> onTipoChange;
   final ValueChanged<DateTime> onFechaChange;
@@ -303,6 +309,27 @@ class _NuevoEventoContent extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+          // --- Veterinaria (opcional): 2da entidad maestra relacionada ---
+          InputDecorator(
+            decoration: InputDecoration(
+              labelText: 'Veterinaria (opcional)',
+              border: borde,
+              floatingLabelBehavior: FloatingLabelBehavior.always,
+            ),
+            isEmpty: estado.veterinariaId == null,
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<int>(
+                value: estado.veterinariaId,
+                isExpanded: true,
+                hint: const Text('Ninguna'),
+                items: [
+                  for (final v in estado.veterinarias)
+                    DropdownMenuItem(value: v.id, child: Text(v.nombre)),
+                ],
+                onChanged: onVeterinariaChange,
+              ),
+            ),
           ),
           // --- Lugar (opcional) ---
           TextFormField(

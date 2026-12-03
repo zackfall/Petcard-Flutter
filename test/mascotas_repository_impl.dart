@@ -12,8 +12,20 @@ class MascotasRepositoryImpl extends MascotasRepository {
   int _siguienteMascotaId = 1;
   int _siguienteEventoId = 1;
 
+  /// Estado de la carga, como en la implementación remota. [fallarCargar]
+  /// simula un fallo de red para probar el estado de error y el reintento.
+  bool _cargando = false;
+  String? _errorCarga;
+  bool fallarCargar = false;
+
   @override
   List<Mascota> get mascotas => List.unmodifiable(_mascotas);
+
+  @override
+  bool get cargando => _cargando;
+
+  @override
+  String? get errorCarga => _errorCarga;
 
   @override
   Mascota? mascotaPorId(int id) {
@@ -27,9 +39,19 @@ class MascotasRepositoryImpl extends MascotasRepository {
   List<Evento> eventosDeMascota(int mascotaId) =>
       _eventos.where((e) => e.mascotaId == mascotaId).toList();
 
-  /// En memoria ya "está cargado": no hay nada remoto que traer.
+  /// En memoria ya "está cargado": no hay nada remoto que traer (salvo la
+  /// falla simulada para las pruebas de error/reintento).
   @override
-  Future<void> cargar() async {}
+  Future<void> cargar() async {
+    _cargando = true;
+    _errorCarga = null;
+    notifyListeners();
+    _cargando = false;
+    _errorCarga = fallarCargar
+        ? 'Sin conexión a internet. Revisa tu red e inténtalo de nuevo.'
+        : null;
+    notifyListeners();
+  }
 
   @override
   Future<int> guardarMascota(Mascota mascota) async {

@@ -3,8 +3,10 @@ import 'package:provider/provider.dart';
 
 import '../../../notifications/notificaciones.dart';
 import '../../../shared/evento_ui.dart';
+import '../../../shared/estado_carga.dart';
 import '../../../shared/fechas.dart';
 import '../../mascotas/data/mascotas_repository.dart';
+import '../../veterinarias/data/veterinarias_repository.dart';
 import 'calendario_view_model.dart';
 
 const _diasSemana = ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'];
@@ -18,14 +20,17 @@ class CalendarioPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider(
-      create: (ctx) =>
-          CalendarioViewModel(repositorio: ctx.read<MascotasRepository>()),
+      create: (ctx) => CalendarioViewModel(
+        repositorio: ctx.read<MascotasRepository>(),
+        veterinarias: ctx.read<VeterinariasRepository>(),
+      ),
       child: Consumer<CalendarioViewModel>(
         builder: (context, vm, _) => _CalendarioContent(
           estado: vm.estado,
           onMesAnterior: vm.onMesAnterior,
           onMesSiguiente: vm.onMesSiguiente,
           onDiaElegido: vm.onDiaElegido,
+          onReintentar: vm.onReintentar,
           onAlternarRecordatorio: (id) async {
             final accion = await vm.onAlternarRecordatorio(id);
             switch (accion) {
@@ -56,6 +61,7 @@ class _CalendarioContent extends StatelessWidget {
     required this.onMesAnterior,
     required this.onMesSiguiente,
     required this.onDiaElegido,
+    required this.onReintentar,
     required this.onAlternarRecordatorio,
   });
 
@@ -63,6 +69,7 @@ class _CalendarioContent extends StatelessWidget {
   final VoidCallback onMesAnterior;
   final VoidCallback onMesSiguiente;
   final ValueChanged<DateTime> onDiaElegido;
+  final VoidCallback onReintentar;
   final ValueChanged<int> onAlternarRecordatorio;
 
   @override
@@ -74,6 +81,15 @@ class _CalendarioContent extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        // Fallo de la última carga: aviso con reintento (la grilla local
+        // sigue visible) o barra de progreso mientras se reintenta.
+        if (estado.error != null)
+          AvisoErrorCarga(mensaje: estado.error!, onReintentar: onReintentar)
+        else if (estado.cargando)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: LinearProgressIndicator(),
+          ),
         Row(
           children: [
             IconButton(

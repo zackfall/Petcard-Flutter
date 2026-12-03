@@ -4,6 +4,8 @@ import '../../../shared/fechas.dart';
 import '../../mascotas/data/mascotas_repository.dart';
 import '../../mascotas/domain/evento.dart';
 import '../../mascotas/domain/mascota.dart';
+import '../../veterinarias/data/veterinarias_repository.dart';
+import '../../veterinarias/domain/veterinaria.dart';
 
 /// Estado único de la pantalla Nuevo Evento (un solo estado inmutable).
 @immutable
@@ -11,6 +13,8 @@ class NuevoEventoUiState {
   const NuevoEventoUiState({
     this.mascotas = const [],
     this.mascotaId,
+    this.veterinarias = const [],
+    this.veterinariaId,
     this.titulo = '',
     this.tipo,
     required this.fecha,
@@ -23,6 +27,10 @@ class NuevoEventoUiState {
 
   final List<Mascota> mascotas;
   final int? mascotaId;
+
+  /// Segunda entidad maestra: veterinarias para asociar al evento (opcional).
+  final List<Veterinaria> veterinarias;
+  final int? veterinariaId;
   final String titulo;
 
   /// Null = "Ninguno" (el diseño obliga a elegirlo explícitamente).
@@ -50,6 +58,8 @@ class NuevoEventoUiState {
   NuevoEventoUiState copyWith({
     List<Mascota>? mascotas,
     int? Function()? mascotaId,
+    List<Veterinaria>? veterinarias,
+    int? Function()? veterinariaId,
     String? titulo,
     TipoEvento? Function()? tipo,
     DateTime? fecha,
@@ -62,6 +72,9 @@ class NuevoEventoUiState {
     return NuevoEventoUiState(
       mascotas: mascotas ?? this.mascotas,
       mascotaId: mascotaId != null ? mascotaId() : this.mascotaId,
+      veterinarias: veterinarias ?? this.veterinarias,
+      veterinariaId:
+          veterinariaId != null ? veterinariaId() : this.veterinariaId,
       titulo: titulo ?? this.titulo,
       tipo: tipo != null ? tipo() : this.tipo,
       fecha: fecha ?? this.fecha,
@@ -94,15 +107,21 @@ class NuevoEventoGuardado {
 }
 
 class NuevoEventoViewModel extends ChangeNotifier {
-  NuevoEventoViewModel({required this._repositorio}) {
+  NuevoEventoViewModel({required this._repositorio, this._veterinarias}) {
     _estado = NuevoEventoUiState(
       fecha: hoyInicio(),
       mascotas: _repositorio.mascotas,
+      veterinarias: _veterinarias?.veterinarias ?? const [],
     );
     _repositorio.addListener(_alCambiarRepositorio);
+    _veterinarias?.addListener(_alCambiarRepositorio);
   }
 
   final MascotasRepository _repositorio;
+
+  /// Opcional para que las pruebas unitarias no lo necesiten: en la app
+  /// llega desde Provider (entidad maestra a asociar al evento).
+  final VeterinariasRepository? _veterinarias;
   late NuevoEventoUiState _estado;
 
   NuevoEventoUiState get estado => _estado;
@@ -110,11 +129,18 @@ class NuevoEventoViewModel extends ChangeNotifier {
   void _alCambiarRepositorio() {
     final mascotas = _repositorio.mascotas;
     final elegida = _estado.mascotaId;
+    final veterinarias = _veterinarias?.veterinarias ?? const [];
+    final vetElegida = _estado.veterinariaId;
     _estado = _estado.copyWith(
       mascotas: mascotas,
       // Si la mascota elegida desaparece, limpiar la selección.
       mascotaId: () => elegida != null && mascotas.any((m) => m.id == elegida)
           ? elegida
+          : null,
+      veterinarias: veterinarias,
+      veterinariaId: () =>
+          vetElegida != null && veterinarias.any((v) => v.id == vetElegida)
+          ? vetElegida
           : null,
     );
     notifyListeners();
@@ -122,6 +148,9 @@ class NuevoEventoViewModel extends ChangeNotifier {
 
   void onMascotaChange(int? id) =>
       _cambiar((e) => e.copyWith(mascotaId: () => id));
+
+  void onVeterinariaChange(int? id) =>
+      _cambiar((e) => e.copyWith(veterinariaId: () => id));
 
   void onTituloChange(String titulo) =>
       _cambiar((e) => e.copyWith(titulo: titulo));
@@ -171,6 +200,7 @@ class NuevoEventoViewModel extends ChangeNotifier {
           lugar: _textoOpcional(actual.lugar),
           notas: _textoOpcional(actual.notas),
           proxima: actual.proxima,
+          veterinariaId: actual.veterinariaId,
         ),
       );
       final nombre =
@@ -202,6 +232,7 @@ class NuevoEventoViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _repositorio.removeListener(_alCambiarRepositorio);
+    _veterinarias?.removeListener(_alCambiarRepositorio);
     super.dispose();
   }
 }

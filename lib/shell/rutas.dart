@@ -17,6 +17,7 @@ abstract final class Rutas {
   static const acerca = '/acerca';
   static const agregarMascota = '/agregar_mascota';
   static const nuevoEvento = '/nuevo_evento';
+  static const veterinarias = '/veterinarias';
 
   /// Patrón de la ruta con parámetro (para declarar la GoRoute) y la función
   /// que arma la ruta concreta: `context.push(Rutas.perfilMascota(7))`.
@@ -42,6 +43,7 @@ abstract final class Rutas {
       'acerca' => 'Acerca de PetCard',
       'agregar_mascota' => 'Agregar Mascota',
       'nuevo_evento' => 'Nuevo Evento',
+      'veterinarias' => 'Veterinarias',
       _ => 'PetCard',
     };
   }

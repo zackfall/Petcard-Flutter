@@ -11,6 +11,7 @@ class PerfilMascotaUiState {
     this.cargando = true,
     this.mascota,
     this.eventos = const [],
+    this.error,
   });
 
   final bool cargando;
@@ -18,6 +19,9 @@ class PerfilMascotaUiState {
 
   /// Más reciente primero.
   final List<Evento> eventos;
+
+  /// Fallo de la última carga remota (null = todo bien).
+  final String? error;
 
   bool get encontrada => mascota != null;
 
@@ -45,7 +49,8 @@ class PerfilMascotaViewModel extends ChangeNotifier {
     final eventos = [..._repositorio.eventosDeMascota(_mascotaId)]
       ..sort((a, b) => b.fecha.compareTo(a.fecha));
     return PerfilMascotaUiState(
-      cargando: false,
+      cargando: _repositorio.cargando,
+      error: _repositorio.errorCarga,
       mascota: _repositorio.mascotaPorId(_mascotaId),
       eventos: eventos,
     );
@@ -55,6 +60,9 @@ class PerfilMascotaViewModel extends ChangeNotifier {
     _estado = _leer();
     notifyListeners();
   }
+
+  /// Reintenta la carga remota tras un fallo de red.
+  Future<void> onReintentar() => _repositorio.cargar();
 
   @override
   void dispose() {

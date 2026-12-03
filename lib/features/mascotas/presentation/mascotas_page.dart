@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../shared/colores_petcard.dart';
+import '../../../shared/estado_carga.dart';
 import '../../../shell/rutas.dart';
 import '../data/mascotas_repository.dart';
 import 'foto_mascota.dart';
@@ -27,6 +28,7 @@ class MascotasPage extends StatelessWidget {
           onAbrirPerfil: (id) => context.push(Rutas.perfilMascota(id)),
           onNuevoEvento: () => context.push(Rutas.nuevoEvento),
           onEliminar: vm.onEliminar,
+          onReintentar: vm.onReintentar,
         ),
       ),
     );
@@ -42,6 +44,7 @@ class _MascotasContent extends StatelessWidget {
     required this.onAbrirPerfil,
     required this.onNuevoEvento,
     required this.onEliminar,
+    required this.onReintentar,
   });
 
   final MascotasUiState estado;
@@ -49,36 +52,50 @@ class _MascotasContent extends StatelessWidget {
   final ValueChanged<int> onAbrirPerfil;
   final VoidCallback onNuevoEvento;
   final ValueChanged<int> onEliminar;
+  final VoidCallback onReintentar;
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final hayDatos = estado.mascotas.isNotEmpty;
 
     // Material propio: el ColoredBox del Scaffold taparía el ink splash
     // del ListTile (assert de Flutter en modo debug).
     return Material(
       color: Colors.transparent,
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Center(
-            child: TextButton.icon(
-              onPressed: onAgregar,
-              icon: const Icon(Icons.add, color: verdePetCard),
-              label: const Text(
-                'Agregar Mascota',
-                style: TextStyle(
-                  color: verdePetCard,
-                  fontWeight: FontWeight.w600,
-                ),
+      child: _cuerpo(tema, hayDatos),
+    );
+  }
+
+  /// Carga → error con reintento → lista (con aviso si el refresco falló).
+  Widget _cuerpo(ThemeData tema, bool hayDatos) {
+    if (estado.cargando && !hayDatos) return const CargaCentrada();
+    if (estado.error != null && !hayDatos) {
+      return ErrorCarga(mensaje: estado.error!, onReintentar: onReintentar);
+    }
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        if (estado.error != null)
+          AvisoErrorCarga(mensaje: estado.error!, onReintentar: onReintentar),
+        Center(
+          child: TextButton.icon(
+            onPressed: onAgregar,
+            icon: const Icon(Icons.add, color: verdePetCard),
+            label: const Text(
+              'Agregar Mascota',
+              style: TextStyle(
+                color: verdePetCard,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          Text('Tus Mascotas', style: tema.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          if (estado.mascotas.isEmpty)
-            const Text('Aún no tienes mascotas registradas.'),
+        ),
+        const SizedBox(height: 8),
+        Text('Tus Mascotas', style: tema.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        if (estado.mascotas.isEmpty)
+          const Text('Aún no tienes mascotas registradas.'),
           for (final m in estado.mascotas)
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -116,7 +133,6 @@ class _MascotasContent extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
+      );
   }
 }

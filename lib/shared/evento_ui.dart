@@ -11,12 +11,18 @@ import 'fechas.dart';
   required DateTime fecha,
   int? horaMinutos,
   String? lugar,
+  String? nombreVeterinaria,
 }) {
   final subtitulo =
       '$nombreMascota • ${tipo.etiqueta} ${formatearFecha(fecha)}';
+  // La veterinaria (entidad maestra relacionada) sustituye al lugar libre
+  // cuando el evento quedó asociado a una clínica.
+  final sitio = (nombreVeterinaria?.trim().isNotEmpty ?? false)
+      ? nombreVeterinaria
+      : lugar;
   final detalle = [
     if (horaMinutos != null) formatearHora(horaMinutos),
-    if (lugar != null && lugar.trim().isNotEmpty) lugar,
+    if (sitio != null && sitio.trim().isNotEmpty) sitio,
   ].join(' • ');
   return (subtitulo: subtitulo, detalle: detalle);
 }
@@ -41,15 +47,17 @@ class EventoItem {
   final bool tieneRecordatorio;
 }
 
-/// Convierte un [Evento] en [EventoItem] resolviendo el nombre de la mascota.
+/// Convierte un [Evento] en [EventoItem] resolviendo el nombre de la mascota
+/// (y el de la veterinaria si el evento quedó asociado a una clínica).
 extension EventoAItem on Evento {
-  EventoItem aItem(String nombreMascota) {
+  EventoItem aItem(String nombreMascota, {String? nombreVeterinaria}) {
     final linea = lineaEvento(
       nombreMascota: nombreMascota,
       tipo: tipo,
       fecha: fecha,
       horaMinutos: horaMinutos,
       lugar: lugar,
+      nombreVeterinaria: nombreVeterinaria,
     );
     return EventoItem(
       id: id,

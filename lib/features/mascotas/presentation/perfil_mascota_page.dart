@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../shared/colores_petcard.dart';
+import '../../../shared/estado_carga.dart';
 import '../../../shared/fechas.dart';
 import '../../../shell/rutas.dart';
 import '../data/mascotas_repository.dart';
@@ -28,6 +29,7 @@ class PerfilMascotaPage extends StatelessWidget {
         builder: (context, vm, _) => _PerfilMascotaContent(
           estado: vm.estado,
           onNuevoEvento: () => context.push(Rutas.nuevoEvento),
+          onReintentar: vm.onReintentar,
         ),
       ),
     );
@@ -39,10 +41,12 @@ class _PerfilMascotaContent extends StatelessWidget {
   const _PerfilMascotaContent({
     required this.estado,
     required this.onNuevoEvento,
+    required this.onReintentar,
   });
 
   final PerfilMascotaUiState estado;
   final VoidCallback onNuevoEvento;
+  final VoidCallback onReintentar;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +62,9 @@ class _PerfilMascotaContent extends StatelessWidget {
             if (estado.cargando) ...[
               const SizedBox(height: 48),
               const CircularProgressIndicator(),
+            ] else if (mascota == null && estado.error != null) ...[
+              // La carga falló y no hay datos: error con reintento.
+              ErrorCarga(mensaje: estado.error!, onReintentar: onReintentar),
             ] else if (mascota == null) ...[
               const SizedBox(height: 48),
               Text(
@@ -68,6 +75,11 @@ class _PerfilMascotaContent extends StatelessWidget {
                 ),
               ),
             ] else ...[
+              if (estado.error != null)
+                AvisoErrorCarga(
+                  mensaje: estado.error!,
+                  onReintentar: onReintentar,
+                ),
               FotoMascota(
                 fotoPath: mascota.fotoPath,
                 size: 96,

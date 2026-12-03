@@ -10,6 +10,8 @@ import 'features/configuracion/data/ajustes_repository.dart';
 import 'features/configuracion/data/ajustes_repository_impl.dart';
 import 'features/mascotas/data/mascotas_repository.dart';
 import 'features/mascotas/data/mascotas_repository_supabase.dart';
+import 'features/veterinarias/data/veterinarias_repository.dart';
+import 'features/veterinarias/data/veterinarias_repository_supabase.dart';
 import 'notifications/notificaciones.dart';
 import 'shell/router.dart';
 import 'shell/shell_view_model.dart';
@@ -49,8 +51,14 @@ Future<void> main() async {
   await auth.restaurarSesion();
 
   final mascotas = MascotasRepositorySupabase();
+  final veterinarias = VeterinariasRepositorySupabase();
   // Sin negocio local: los datos se bajan de Supabase con sesión vigente.
-  if (auth.autenticado) await mascotas.cargar();
+  // `cargar` no lanza por fallo de red: el error queda expuesto en el
+  // repositorio y la pantalla ofrece el reintento.
+  if (auth.autenticado) {
+    await mascotas.cargar();
+    await veterinarias.cargar();
+  }
 
   var habiaSesion = auth.autenticado;
   auth.addListener(() async {
@@ -58,9 +66,17 @@ Future<void> main() async {
     if (ahora == habiaSesion) return; // Solo al entrar o salir.
     habiaSesion = ahora;
     await mascotas.cargar();
+    await veterinarias.cargar();
   });
 
-  runApp(PetCardApp(ajustes: ajustes, auth: auth, mascotas: mascotas));
+  runApp(
+    PetCardApp(
+      ajustes: ajustes,
+      auth: auth,
+      mascotas: mascotas,
+      veterinarias: veterinarias,
+    ),
+  );
 }
 
 class PetCardApp extends StatefulWidget {
@@ -69,6 +85,7 @@ class PetCardApp extends StatefulWidget {
     this.ajustes,
     required this.auth,
     required this.mascotas,
+    required this.veterinarias,
   });
 
   /// Permite inyectar el repositorio ya cargado desde `main()` (o dobles de
@@ -79,6 +96,7 @@ class PetCardApp extends StatefulWidget {
   /// Son requeridos para que la app real nunca arranque con otro backend.
   final AuthRepository auth;
   final MascotasRepository mascotas;
+  final VeterinariasRepository veterinarias;
 
   static const _semilla = Color(0xFF17A085);
 
@@ -115,6 +133,9 @@ class _PetCardAppState extends State<PetCardApp> {
         ChangeNotifierProvider<AjustesRepository>.value(value: ajustes),
         ChangeNotifierProvider<AuthRepository>.value(value: widget.auth),
         ChangeNotifierProvider<MascotasRepository>.value(value: widget.mascotas),
+        ChangeNotifierProvider<VeterinariasRepository>.value(
+          value: widget.veterinarias,
+        ),
         ChangeNotifierProvider<ShellViewModel>(
           create: (ctx) =>
               ShellViewModel(repositorio: ctx.read<MascotasRepository>()),

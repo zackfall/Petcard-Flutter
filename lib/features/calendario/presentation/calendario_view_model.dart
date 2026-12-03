@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../shared/evento_ui.dart';
 import '../../../shared/fechas.dart';
 import '../../mascotas/data/mascotas_repository.dart';
+import '../../veterinarias/data/veterinarias_repository.dart';
 
 /// Una celda de la grilla mensual. `numero == null` = hueco vacío.
 @immutable
@@ -32,6 +33,7 @@ class CalendarioUiState {
     required this.diaSeleccionado,
     this.eventos = const [],
     this.cargando = true,
+    this.error,
   });
 
   final int anio;
@@ -42,6 +44,9 @@ class CalendarioUiState {
   final DateTime diaSeleccionado;
   final List<EventoItem> eventos;
   final bool cargando;
+
+  /// Fallo de la última carga remota (null = todo bien).
+  final String? error;
 }
 
 /// Acción puntual tras alternar la campana (equivale a `CalendarioEvent`):
@@ -69,16 +74,21 @@ class CancelarAviso extends CalendarioAccion {
 }
 
 class CalendarioViewModel extends ChangeNotifier {
-  CalendarioViewModel({required this._repositorio}) {
+  CalendarioViewModel({required this._repositorio, this._veterinarias}) {
     final hoy = hoyInicio();
     _anio = hoy.year;
     _mes = hoy.month;
     _dia = hoy;
     _estado = _leer();
     _repositorio.addListener(_alCambiarRepositorio);
+    _veterinarias?.addListener(_alCambiarRepositorio);
   }
 
   final MascotasRepository _repositorio;
+
+  /// Opcional: solo para resolver el nombre de la veterinaria del evento
+  /// (segunda entidad maestra relacionada en la fila).
+  final VeterinariasRepository? _veterinarias;
   late int _anio;
   late int _mes;
   late DateTime _dia;
@@ -87,6 +97,8 @@ class CalendarioViewModel extends ChangeNotifier {
   CalendarioUiState get estado => _estado;
 
   CalendarioUiState _leer() {
+    String? veterinaria(int? id) =>
+        id == null ? null : _veterinarias?.porId(id)?.nombre;
     final eventos = _repositorio.eventos;
     final diasConEvento = eventos
         .where((e) => !e.hecho)
@@ -100,11 +112,14 @@ class CalendarioViewModel extends ChangeNotifier {
       eventos: eventos
           .where((e) => e.fecha == _dia)
           .map(
-            (e) =>
-                e.aItem(_repositorio.mascotaPorId(e.mascotaId)?.nombre ?? '?'),
+            (e) => e.aItem(
+              _repositorio.mascotaPorId(e.mascotaId)?.nombre ?? '?',
+              nombreVeterinaria: veterinaria(e.veterinariaId),
+            ),
           )
           .toList(),
-      cargando: false,
+      cargando: _repositorio.cargando,
+      error: _repositorio.errorCarga,
     );
   }
 
@@ -112,6 +127,9 @@ class CalendarioViewModel extends ChangeNotifier {
     _estado = _leer();
     notifyListeners();
   }
+
+  /// Reintenta la carga remota tras un fallo de red.
+  Future<void> onReintentar() => _repositorio.cargar();
 
   void onMesAnterior() {
     if (_mes == 1) {
@@ -198,6 +216,7 @@ class CalendarioViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _repositorio.removeListener(_alCambiarRepositorio);
+    _veterinarias?.removeListener(_alCambiarRepositorio);
     super.dispose();
   }
 }

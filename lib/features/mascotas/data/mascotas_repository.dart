@@ -23,9 +23,21 @@ abstract class MascotasRepository extends ChangeNotifier {
 
   Evento? eventoPorId(int id);
 
+  /// true mientras [cargar] está en marcha (para mostrar el spinner).
+  bool get cargando;
+
+  /// Mensaje del último fallo de red/consulta, o null si todo fue bien.
+  /// Las pantallas lo pintan con el botón de reintento (documento:
+  /// "informar al usuario sobre los fallos de red y ofrecer una opción
+  /// de reintento").
+  String? get errorCarga;
+
   /// Descarga los datos del usuario y los deja disponibles en memoria (los
   /// getters son síncronos). Sin sesión vigente, limpia lo que haya.
   /// Lo llama `main()` al arrancar y cada vez que cambia la sesión.
+  ///
+  /// Nunca propaga errores de red: los expone en [errorCarga] para que la
+  /// UI muestre el estado de error y pueda reintentar con otra llamada.
   Future<void> cargar();
 
   Future<void> eliminarMascota(int id);
