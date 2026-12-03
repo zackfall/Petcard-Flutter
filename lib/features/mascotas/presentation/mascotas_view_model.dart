@@ -26,10 +26,17 @@ class MascotaItem {
 /// Estado único de la pantalla Mascotas.
 @immutable
 class MascotasUiState {
-  const MascotasUiState({this.mascotas = const [], this.cargando = true});
+  const MascotasUiState({
+    this.mascotas = const [],
+    this.cargando = true,
+    this.error,
+  });
 
   final List<MascotaItem> mascotas;
   final bool cargando;
+
+  /// Fallo de la última carga remota (null = todo bien).
+  final String? error;
 }
 
 class MascotasViewModel extends ChangeNotifier {
@@ -46,7 +53,8 @@ class MascotasViewModel extends ChangeNotifier {
   MascotasUiState _leer() {
     final hoy = hoyInicio();
     return MascotasUiState(
-      cargando: false,
+      cargando: _repositorio.cargando,
+      error: _repositorio.errorCarga,
       mascotas: [
         for (final m in _repositorio.mascotas)
           MascotaItem(
@@ -84,6 +92,10 @@ class MascotasViewModel extends ChangeNotifier {
 
   /// Papelera de la lista: elimina la mascota (y sus eventos, vía el repo).
   Future<void> onEliminar(int id) => _repositorio.eliminarMascota(id);
+
+  /// Reintenta la carga remota tras un fallo de red (el resultado queda
+  /// en `errorCarga` del repositorio, que esta pantalla refleja en `error`).
+  Future<void> onReintentar() => _repositorio.cargar();
 
   @override
   void dispose() {

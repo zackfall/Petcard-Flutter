@@ -8,6 +8,7 @@ import 'package:petcard/shell/rutas.dart';
 
 import 'auth_falso.dart';
 import 'mascotas_repository_impl.dart';
+import 'veterinarias_repository_impl.dart';
 
 void main() {
   /// App con sesión iniciada (el router protege las rutas) y datos en memoria:
@@ -15,6 +16,7 @@ void main() {
   Widget app() => PetCardApp(
         auth: AuthRepositoryFalso(autenticado: true),
         mascotas: MascotasRepositoryImpl(),
+        veterinarias: VeterinariasRepositoryImpl(),
       );
 
   Finder enAppBar(String texto) => find.descendant(

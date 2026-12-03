@@ -58,6 +58,11 @@ class PetCardShell extends StatelessWidget {
     if (ruta == Rutas.eventosPendientes) {
       return [
         IconButton(
+          tooltip: 'Veterinarias',
+          onPressed: () => context.push(Rutas.veterinarias),
+          icon: const Icon(Icons.local_hospital),
+        ),
+        IconButton(
           tooltip: 'Nuevo evento',
           onPressed: () =>
               NuevoEventoPage.abrir(context, hayMascotas: vm.hayMascotas),

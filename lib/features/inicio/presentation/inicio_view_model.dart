@@ -25,6 +25,7 @@ class InicioUiState {
     this.proximos = const [],
     this.historial = const [],
     this.cargando = true,
+    this.error,
   });
 
   /// Próximos eventos de salud (máximo 3, el más cercano primero).
@@ -33,6 +34,9 @@ class InicioUiState {
   /// Historial reciente (máximo 5, el más nuevo primero).
   final List<InicioEventoItem> historial;
   final bool cargando;
+
+  /// Fallo de la última carga remota (null = todo bien).
+  final String? error;
 }
 
 class InicioViewModel extends ChangeNotifier {
@@ -60,7 +64,8 @@ class InicioViewModel extends ChangeNotifier {
         _repositorio.mascotaPorId(mascotaId)?.nombre ?? '';
 
     return InicioUiState(
-      cargando: false,
+      cargando: _repositorio.cargando,
+      error: _repositorio.errorCarga,
       proximos: [
         for (final e in proximos.take(3))
           InicioEventoItem(
@@ -85,6 +90,9 @@ class InicioViewModel extends ChangeNotifier {
     _estado = _leer();
     notifyListeners();
   }
+
+  /// Reintenta la carga remota tras un fallo de red.
+  Future<void> onReintentar() => _repositorio.cargar();
 
   static String _dia(DateTime fecha, DateTime hoy) {
     final dias = DateTime(

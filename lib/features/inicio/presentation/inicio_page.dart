@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../shared/colores_petcard.dart';
+import '../../../shared/estado_carga.dart';
 import '../../../shell/rutas.dart';
 import '../../mascotas/data/mascotas_repository.dart';
 import 'inicio_view_model.dart';
@@ -23,6 +24,7 @@ class InicioPage extends StatelessWidget {
           estado: vm.estado,
           // Igual que antes: quita la pila y deja la pestaña Salud activa.
           onVerTodos: () => context.go(Rutas.eventosPendientes),
+          onReintentar: vm.onReintentar,
         ),
       ),
     );
@@ -32,18 +34,32 @@ class InicioPage extends StatelessWidget {
 /// Vista SIN estado de Inicio. Recibe estado inmutable + callbacks;
 /// jamás un ViewModel.
 class _InicioContent extends StatelessWidget {
-  const _InicioContent({required this.estado, required this.onVerTodos});
+  const _InicioContent({
+    required this.estado,
+    required this.onVerTodos,
+    required this.onReintentar,
+  });
 
   final InicioUiState estado;
   final VoidCallback onVerTodos;
+  final VoidCallback onReintentar;
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final sinDatos = estado.proximos.isEmpty && estado.historial.isEmpty;
+
+    // Carga → error con reintento → contenido (con aviso si algo falló).
+    if (estado.cargando && sinDatos) return const CargaCentrada();
+    if (estado.error != null && sinDatos) {
+      return ErrorCarga(mensaje: estado.error!, onReintentar: onReintentar);
+    }
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (estado.error != null)
+          AvisoErrorCarga(mensaje: estado.error!, onReintentar: onReintentar),
         Text(
           'Próximos Eventos de Salud',
           style: tema.textTheme.titleMedium?.copyWith(

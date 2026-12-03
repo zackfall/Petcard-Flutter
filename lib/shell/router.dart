@@ -14,6 +14,7 @@ import '../features/inicio/presentation/inicio_page.dart';
 import '../features/mascotas/presentation/agregar_mascota_page.dart';
 import '../features/mascotas/presentation/mascotas_page.dart';
 import '../features/mascotas/presentation/perfil_mascota_page.dart';
+import '../features/veterinarias/presentation/veterinarias_page.dart';
 import 'petcard_shell.dart';
 import 'rutas.dart';
 
@@ -85,6 +86,10 @@ GoRouter crearRouter(AuthRepository auth) {
           GoRoute(
             path: Rutas.nuevoEvento,
             builder: (context, state) => const NuevoEventoPage(),
+          ),
+          GoRoute(
+            path: Rutas.veterinarias,
+            builder: (context, state) => const VeterinariasPage(),
           ),
         ],
       ),

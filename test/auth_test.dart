@@ -12,11 +12,15 @@ import 'package:petcard/shell/router.dart';
 
 import 'auth_falso.dart';
 import 'mascotas_repository_impl.dart';
+import 'veterinarias_repository_impl.dart';
 
 void main() {
   /// App con auth inyectada y datos en memoria (Supabase en producción).
-  Widget app(AuthRepositoryFalso auth) =>
-      PetCardApp(auth: auth, mascotas: MascotasRepositoryImpl());
+  Widget app(AuthRepositoryFalso auth) => PetCardApp(
+        auth: auth,
+        mascotas: MascotasRepositoryImpl(),
+        veterinarias: VeterinariasRepositoryImpl(),
+      );
 
   Finder enAppBar(String texto) => find.descendant(
         of: find.byType(AppBar),

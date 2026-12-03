@@ -6,6 +6,7 @@ import 'package:petcard/shared/fechas.dart';
 
 import 'auth_falso.dart';
 import 'mascotas_repository_impl.dart';
+import 'veterinarias_repository_impl.dart';
 
 void main() {
   /// App con sesión iniciada y datos en memoria (en producción los aporta
@@ -13,6 +14,7 @@ void main() {
   Widget app() => PetCardApp(
         auth: AuthRepositoryFalso(autenticado: true),
         mascotas: MascotasRepositoryImpl(),
+        veterinarias: VeterinariasRepositoryImpl(),
       );
 
   Finder enAppBar(String texto) => find.descendant(
@@ -91,7 +93,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Elegir mascota en el dropdown.
-    await tester.tap(find.byType(DropdownButton<int>));
+    await tester.tap(find.byType(DropdownButton<int>).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Max (Perro)').last);
     await tester.pumpAndSettle();
@@ -133,7 +135,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownButton<int>));
+    await tester.tap(find.byType(DropdownButton<int>).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Max (Perro)').last);
     await tester.pumpAndSettle();

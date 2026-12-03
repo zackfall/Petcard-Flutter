@@ -35,6 +35,7 @@ class Evento {
     this.notas,
     this.proxima,
     this.hecho = false,
+    this.veterinariaId,
   });
 
   final int id;
@@ -49,6 +50,10 @@ class Evento {
   final String? notas;
   final DateTime? proxima;
   final bool hecho;
+
+  /// Segunda entidad maestra de la transacción: la veterinaria donde se
+  /// realizó el evento (null = no aplica, ej. un baño en casa).
+  final int? veterinariaId;
 
   /// Los campos anulables (`horaMinutos`, `lugar`, `notas`, `proxima`) van
   /// como función para poder poner null a propósito, igual que en
@@ -65,6 +70,7 @@ class Evento {
     String? Function()? notas,
     DateTime? Function()? proxima,
     bool? hecho,
+    int? Function()? veterinariaId,
   }) => Evento(
     id: id ?? this.id,
     mascotaId: mascotaId ?? this.mascotaId,
@@ -76,5 +82,7 @@ class Evento {
     notas: notas != null ? notas() : this.notas,
     proxima: proxima != null ? proxima() : this.proxima,
     hecho: hecho ?? this.hecho,
+    veterinariaId:
+        veterinariaId != null ? veterinariaId() : this.veterinariaId,
   );
 }

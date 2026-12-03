@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart' as sb;
 
+import '../../../shared/errores_red.dart';
 import '../domain/evento.dart';
 import '../domain/mascota.dart';
 import 'mascotas_repository.dart';
@@ -17,6 +18,8 @@ class MascotasRepositorySupabase extends MascotasRepository {
 
   List<Mascota> _mascotas = [];
   List<Evento> _eventos = [];
+  bool _cargando = false;
+  String? _errorCarga;
 
   @override
   List<Mascota> get mascotas => List.unmodifiable(_mascotas);
@@ -24,30 +27,51 @@ class MascotasRepositorySupabase extends MascotasRepository {
   @override
   List<Evento> get eventos => List.unmodifiable(_eventos);
 
+  @override
+  bool get cargando => _cargando;
+
+  @override
+  String? get errorCarga => _errorCarga;
+
   /// Descarga los datos del usuario de Supabase (o los limpia si cerró
-  /// sesión). Lo llama `main()` al arrancar y al cambiar la sesión.
+  /// sesión). Lo llama `main()` al arrancar y al cambiar la sesión, y la
+  /// UI al reintentar. Un fallo de red no la rompe: queda en [errorCarga].
   @override
   Future<void> cargar() async {
     final usuario = _supabase.auth.currentUser;
     if (usuario == null) {
       _mascotas = [];
       _eventos = [];
+      _cargando = false;
+      _errorCarga = null;
       notifyListeners();
       return;
     }
-    final filasMascotas = await _supabase
-        .from('mascotas')
-        .select()
-        .eq('user_id', usuario.id)
-        .order('id');
-    final filasEventos = await _supabase
-        .from('eventos')
-        .select()
-        .eq('user_id', usuario.id)
-        .order('fecha');
-    _mascotas = [for (final fila in filasMascotas) _mascotaDesde(fila)];
-    _eventos = [for (final fila in filasEventos) _eventoDesde(fila)];
+    _cargando = true;
+    _errorCarga = null;
     notifyListeners();
+    try {
+      final filasMascotas = await _supabase
+          .from('mascotas')
+          .select()
+          .eq('user_id', usuario.id)
+          .order('id');
+      final filasEventos = await _supabase
+          .from('eventos')
+          .select()
+          .eq('user_id', usuario.id)
+          .order('fecha');
+      _mascotas = [for (final fila in filasMascotas) _mascotaDesde(fila)];
+      _eventos = [for (final fila in filasEventos) _eventoDesde(fila)];
+      _errorCarga = null;
+    } catch (e) {
+      // Los datos previos (si los hay) se conservan: solo se informa el
+      // fallo para que la pantalla ofrezca el reintento.
+      _errorCarga = mensajeDeErrorRed(e);
+    } finally {
+      _cargando = false;
+      notifyListeners();
+    }
   }
 
   @override
@@ -183,6 +207,7 @@ class MascotasRepositorySupabase extends MascotasRepository {
     'notas': e.notas,
     'proxima': e.proxima == null ? null : _fecha(e.proxima!),
     'hecho': e.hecho,
+    'veterinaria_id': e.veterinariaId,
   };
 
   Mascota _mascotaDesde(Map<String, dynamic> fila) => Mascota(
@@ -208,6 +233,7 @@ class MascotasRepositorySupabase extends MascotasRepository {
         ? null
         : DateTime.parse(fila['proxima'] as String),
     hecho: fila['hecho'] as bool,
+    veterinariaId: fila['veterinaria_id'] as int?,
   );
 
   /// `date` de Postgres viaja como 'yyyy-MM-dd'.
