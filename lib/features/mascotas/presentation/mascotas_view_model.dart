@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../shared/fechas.dart';
 import '../data/mascotas_repository.dart';
+import '../../../shared/errores_red.dart';
 
 /// Fila de mascota ya formateada para la lista de Mascotas.
 @immutable
@@ -91,7 +92,15 @@ class MascotasViewModel extends ChangeNotifier {
   }
 
   /// Papelera de la lista: elimina la mascota (y sus eventos, vía el repo).
-  Future<void> onEliminar(int id) => _repositorio.eliminarMascota(id);
+  /// Devuelve el mensaje de error, o null si salió bien.
+  Future<String?> onEliminar(int id) async {
+    try {
+      await _repositorio.eliminarMascota(id);
+      return null;
+    } catch (e) {
+      return mensajeDeErrorRed(e);
+    }
+  }
 
   /// Reintenta la carga remota tras un fallo de red (el resultado queda
   /// en `errorCarga` del repositorio, que esta pantalla refleja en `error`).

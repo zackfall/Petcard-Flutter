@@ -71,7 +71,14 @@ class VeterinariasViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> onEliminar(int id) => _repositorio.eliminar(id);
+   Future<String?> onEliminar(int id) async {
+    try {
+      await _repositorio.eliminar(id);
+      return null;
+    } catch (e) {
+      return mensajeDeErrorRed(e);
+    }
+  }
 
   static String? _opcional(String? texto) {
     final limpio = texto?.trim();

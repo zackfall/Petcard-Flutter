@@ -6,6 +6,7 @@ import '../../mascotas/domain/evento.dart';
 import '../../mascotas/domain/mascota.dart';
 import '../../veterinarias/data/veterinarias_repository.dart';
 import '../../veterinarias/domain/veterinaria.dart';
+import '../../../shared/errores_red.dart';
 
 /// Estado único de la pantalla Nuevo Evento (un solo estado inmutable).
 @immutable
@@ -23,6 +24,7 @@ class NuevoEventoUiState {
     this.notas = '',
     this.proxima,
     this.guardando = false,
+    this.error,
   });
 
   final List<Mascota> mascotas;
@@ -45,6 +47,8 @@ class NuevoEventoUiState {
   /// Próxima fecha del recordatorio (inicio del día). Null = sin aviso.
   final DateTime? proxima;
   final bool guardando;
+  /// Mensaje del último intento de guardado fallido (null = sin error).
+  final String? error;
 
   /// Habilita el botón "Listo ✓".
   bool get puedeGuardar =>
@@ -68,6 +72,7 @@ class NuevoEventoUiState {
     String? notas,
     DateTime? Function()? proxima,
     bool? guardando,
+    String? Function()? error,
   }) {
     return NuevoEventoUiState(
       mascotas: mascotas ?? this.mascotas,
@@ -83,6 +88,7 @@ class NuevoEventoUiState {
       notas: notas ?? this.notas,
       proxima: proxima != null ? proxima() : this.proxima,
       guardando: guardando ?? this.guardando,
+      error: error != null ? error() : this.error,
     );
   }
 }
@@ -190,7 +196,7 @@ class NuevoEventoViewModel extends ChangeNotifier {
     final actual = _estado;
     if (!actual.puedeGuardar) return null;
 
-    _estado = actual.copyWith(guardando: true);
+    _estado = actual.copyWith(guardando: true, error: () => null);
     notifyListeners();
     try {
       // El aviso suena el día de la próxima fecha, a la hora del evento
@@ -225,8 +231,10 @@ class NuevoEventoViewModel extends ChangeNotifier {
         mascotaNombre: nombre,
         trigger: trigger,
       );
-    } catch (_) {
-      _estado = _estado.copyWith(guardando: false);
+    } catch (e) {
+      _estado = _estado.copyWith(
+        guardando: false,
+        error: () => mensajeDeErrorRed(e),);
       notifyListeners();
       return null;
     }

@@ -10,6 +10,7 @@ import '../../mascotas/data/mascotas_repository.dart';
 import '../../veterinarias/data/veterinarias_repository.dart';
 import 'eventos_pendientes_view_model.dart';
 import 'nuevo_evento_page.dart';
+import '../../../shared/avisos.dart';
 
 /// Contenedor CON estado de Eventos pendientes (diseño screen-container-6):
 /// crea su ViewModel con las dependencias que entrega Provider y navega a
@@ -27,8 +28,14 @@ class EventosPendientesPage extends StatelessWidget {
       child: Consumer<EventosPendientesViewModel>(
         builder: (context, vm, _) => _PendientesContent(
           estado: vm.estado,
-          onHecho: vm.onHecho,
-          onEliminar: vm.onEliminar,
+          onHecho: (id) async {
+            final error = await vm.onHecho(id);
+            if (error != null && context.mounted) mostrarAviso(context, error);
+          },
+          onEliminar: (id) async {
+            final error = await vm.onEliminar(id);
+            if (error != null && context.mounted) mostrarAviso(context, error);
+          },
           onReintentar: vm.onReintentar,
           onCrearEvento: () => NuevoEventoPage.abrir(
             context,

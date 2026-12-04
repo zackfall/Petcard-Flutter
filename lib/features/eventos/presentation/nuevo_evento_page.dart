@@ -378,6 +378,13 @@ class _NuevoEventoContent extends StatelessWidget {
               '${estado.proxima != null ? formatearFechaCorta(estado.proxima!) : 'sin aviso'}',
             ),
           ),
+          if (estado.error != null)
+            Text(
+              estado.error!,
+              style: tema.textTheme.bodyMedium?.copyWith(
+                color: tema.colorScheme.error,
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: FilledButton(

@@ -9,6 +9,7 @@ import '../../../shell/rutas.dart';
 import '../data/mascotas_repository.dart';
 import 'foto_mascota.dart';
 import 'mascotas_view_model.dart';
+import '../../../shared/avisos.dart';
 
 /// Contenedor CON estado de Mascotas: crea su ViewModel con las dependencias
 /// que entrega Provider y navega al perfil / formularios. A la vista solo le
@@ -28,7 +29,10 @@ class MascotasPage extends StatelessWidget {
           // Igual que en Kotlin: "Editar" abre el perfil.
           onAbrirPerfil: (id) => context.push(Rutas.perfilMascota(id)),
           onNuevoEvento: () => context.push(Rutas.nuevoEvento),
-          onEliminar: vm.onEliminar,
+          onEliminar: (id) async {
+            final error = await vm.onEliminar(id);
+            if (error != null && context.mounted) mostrarAviso(context, error);
+          },
           onReintentar: vm.onReintentar,
         ),
       ),

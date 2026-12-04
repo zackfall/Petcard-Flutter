@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../shared/evento_ui.dart';
 import '../../mascotas/data/mascotas_repository.dart';
 import '../../veterinarias/data/veterinarias_repository.dart';
+import '../../../shared/errores_red.dart';
 
 /// Estado único de la pantalla Eventos pendientes.
 @immutable
@@ -73,11 +74,25 @@ class EventosPendientesViewModel extends ChangeNotifier {
   /// `errorCarga` del repositorio, que esta pantalla refleja en `error`).
   Future<void> onReintentar() => _repositorio.cargar();
 
-  /// Botón "Hecho": el evento sale de la lista solo, vía el repositorio.
-  Future<void> onHecho(int id) => _repositorio.marcarEventoHecho(id);
+/// Botón "Hecho". Devuelve el mensaje de error, o null si salió bien.
+  Future<String?> onHecho(int id) async {
+    try {
+      await _repositorio.marcarEventoHecho(id);
+      return null;
+    } catch (e) {
+      return mensajeDeErrorRed(e);
+    }
+  }
 
-  /// Papelera del diseño: elimina el evento definitivamente.
-  Future<void> onEliminar(int id) => _repositorio.eliminarEvento(id);
+/// Papelera: elimina el evento. Devuelve el mensaje de error, o null.
+  Future<String?> onEliminar(int id) async {
+    try {
+      await _repositorio.eliminarEvento(id);
+      return null;
+    } catch (e) {
+      return mensajeDeErrorRed(e);
+    }
+  }
 
   @override
   void dispose() {

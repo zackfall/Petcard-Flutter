@@ -6,6 +6,7 @@ import '../../../shared/estado_carga.dart';
 import '../data/veterinarias_repository.dart';
 import '../domain/veterinaria.dart';
 import 'veterinarias_view_model.dart';
+import '../../../shared/avisos.dart';
 
 /// Firma de la acción de guardar que recibe el formulario (la valida y
 /// persiste el ViewModel; devuelve null si todo salió bien o el mensaje).
@@ -31,7 +32,10 @@ class VeterinariasPage extends StatelessWidget {
         builder: (context, vm, _) => _VeterinariasContent(
           estado: vm.estado,
           onReintentar: vm.onReintentar,
-          onEliminar: vm.onEliminar,
+          onEliminar: (id) async {
+            final error = await vm.onEliminar(id);
+            if (error != null && context.mounted) mostrarAviso(context, error);
+          },
           onAgregar: () => _mostrarFormulario(context, onGuardar: vm.onGuardar),
         ),
       ),
