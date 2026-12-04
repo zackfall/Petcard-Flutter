@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../shared/adaptable.dart';
 import '../../../shared/colores_petcard.dart';
 import '../../../shared/estado_carga.dart';
 import '../../../shared/fechas.dart';
@@ -26,10 +27,12 @@ class PerfilMascotaPage extends StatelessWidget {
         mascotaId: mascotaId,
       ),
       child: Consumer<PerfilMascotaViewModel>(
-        builder: (context, vm, _) => _PerfilMascotaContent(
-          estado: vm.estado,
-          onNuevoEvento: () => context.push(Rutas.nuevoEvento),
-          onReintentar: vm.onReintentar,
+        builder: (context, vm, _) => ContenidoAdaptable(
+          child: _PerfilMascotaContent(
+            estado: vm.estado,
+            onNuevoEvento: () => context.push(Rutas.nuevoEvento),
+            onReintentar: vm.onReintentar,
+          ),
         ),
       ),
     );

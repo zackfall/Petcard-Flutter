@@ -3,9 +3,11 @@ import 'package:petcard/features/calendario/presentation/calendario_view_model.d
 import 'package:petcard/features/eventos/presentation/eventos_pendientes_view_model.dart';
 import 'package:petcard/features/eventos/presentation/nuevo_evento_view_model.dart';
 import 'package:petcard/features/mascotas/domain/evento.dart';
+import 'package:petcard/features/veterinarias/domain/veterinaria.dart';
 import 'mascotas_repository_impl.dart';
 import 'package:petcard/features/mascotas/domain/mascota.dart';
 import 'package:petcard/shared/fechas.dart';
+import 'veterinarias_repository_impl.dart';
 
 void main() {
   Mascota mascota(String nombre) => Mascota(
@@ -210,6 +212,29 @@ void main() {
       await repo.eliminarMascota(id);
       expect(vm.estado.mascotaId, isNull);
       expect(vm.estado.mascotas, isEmpty);
+    });
+
+    test('elegir veterinaria limpia el lugar libre (campo acoplado)', () async {
+      final repo = MascotasRepositoryImpl();
+      final vets = VeterinariasRepositoryImpl();
+      final idVet = await vets.guardar(
+        const Veterinaria(nombre: 'Clínica Central'),
+      );
+      final vm = NuevoEventoViewModel(repositorio: repo, veterinarias: vets);
+      addTearDown(vm.dispose);
+
+      vm.onLugarChange('En casa');
+      expect(vm.estado.lugar, 'En casa');
+
+      // Con veterinaria, el lugar lo define ella: texto libre limpio.
+      vm.onVeterinariaChange(idVet);
+      expect(vm.estado.veterinariaId, idVet);
+      expect(vm.estado.lugar, '');
+
+      // Al quitarla, el campo reaparece vacío.
+      vm.onVeterinariaChange(null);
+      expect(vm.estado.veterinariaId, isNull);
+      expect(vm.estado.lugar, '');
     });
   });
 

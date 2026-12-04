@@ -149,8 +149,16 @@ class NuevoEventoViewModel extends ChangeNotifier {
   void onMascotaChange(int? id) =>
       _cambiar((e) => e.copyWith(mascotaId: () => id));
 
-  void onVeterinariaChange(int? id) =>
-      _cambiar((e) => e.copyWith(veterinariaId: () => id));
+  /// Al elegir una veterinaria, el lugar del evento lo define ella: se
+  /// limpia el texto libre (mientras haya veterinaria, el campo "Lugar /
+  /// Clínica" no se muestra en el formulario). Al volver a "Ninguna" el
+  /// campo reaparece vacío, listo para un lugar que no sea clínica.
+  void onVeterinariaChange(int? id) => _cambiar(
+    (e) => e.copyWith(
+      veterinariaId: () => id,
+      lugar: id == null ? null : '',
+    ),
+  );
 
   void onTituloChange(String titulo) =>
       _cambiar((e) => e.copyWith(titulo: titulo));

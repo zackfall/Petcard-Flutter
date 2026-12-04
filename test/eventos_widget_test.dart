@@ -44,7 +44,8 @@ void main() {
     await tapListo(tester);
   }
 
-  testWidgets('sin mascotas, el FAB y el "+" piden crear una mascota primero',
+  testWidgets(
+      'sin mascotas, el menú del FAB pide crear una mascota primero',
       (WidgetTester tester) async {
     await tester.pumpWidget(app());
 
@@ -54,9 +55,17 @@ void main() {
     expect(enAppBar('Evento de Salud'), findsOneWidget);
     expect(find.text('Eventos Pendientes'), findsOneWidget);
     expect(find.text('Sin pendientes. ¡Buen trabajo!'), findsOneWidget);
+    // El AppBar de Salud ya no tiene botones: todo va por el FAB.
+    expect(find.byIcon(Icons.add, skipOffstage: false), findsOneWidget);
 
-    // El FAB muestra el popup en vez del formulario vacío.
+    // El FAB verde despliega el menú con las dos opciones de creación.
     await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Nuevo evento'), findsOneWidget);
+    expect(find.text('Nueva veterinaria'), findsOneWidget);
+
+    // "Nuevo evento" muestra el popup en vez del formulario vacío.
+    await tester.tap(find.text('Nuevo evento'));
     await tester.pumpAndSettle();
     expect(find.text('Aún no tienes mascotas'), findsOneWidget);
     expect(
@@ -70,8 +79,10 @@ void main() {
     expect(find.text('Aún no tienes mascotas'), findsNothing);
     expect(enAppBar('Evento de Salud'), findsOneWidget);
 
-    // El "+" del AppBar muestra el mismo popup.
-    await tester.tap(find.byIcon(Icons.add).first);
+    // Reabrir desde el FAB muestra de nuevo el mismo popup.
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nuevo evento'));
     await tester.pumpAndSettle();
     expect(find.text('Aún no tienes mascotas'), findsOneWidget);
 
@@ -86,10 +97,12 @@ void main() {
     await tester.pumpWidget(app());
     await crearMascota(tester);
 
-    // Nuevo evento desde el tab Salud.
+    // Nuevo evento desde el tab Salud (FAB → menú → Nuevo evento).
     await tester.tap(find.text('Salud'));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nuevo evento'));
     await tester.pumpAndSettle();
 
     // Elegir mascota en el dropdown.
@@ -134,6 +147,8 @@ void main() {
     await tester.tap(find.text('Salud'));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nuevo evento'));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(DropdownButton<int>).first);
     await tester.pumpAndSettle();

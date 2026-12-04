@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../notifications/notificaciones.dart';
+import '../../../shared/adaptable.dart';
 import '../../../shared/evento_ui.dart';
 import '../../../shared/estado_carga.dart';
 import '../../../shared/fechas.dart';
@@ -75,107 +76,163 @@ class _CalendarioContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final dia = estado.diaSeleccionado;
-    final celdas = estado.celdas;
 
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        // Fallo de la última carga: aviso con reintento (la grilla local
-        // sigue visible) o barra de progreso mientras se reintenta.
-        if (estado.error != null)
-          AvisoErrorCarga(mensaje: estado.error!, onReintentar: onReintentar)
-        else if (estado.cargando)
-          const Padding(
-            padding: EdgeInsets.only(bottom: 12),
-            child: LinearProgressIndicator(),
-          ),
-        Row(
-          children: [
-            IconButton(
-              tooltip: 'Mes anterior',
-              onPressed: onMesAnterior,
-              icon: const Icon(Icons.chevron_left),
+    return LayoutBuilder(
+      builder: (context, medidas) {
+        // Pantalla estrecha: calendario arriba y eventos del día debajo.
+        if (!pantallaAncha(medidas.maxWidth)) {
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              ..._estadoCarga(),
+              ..._calendario(tema),
+              ..._eventosDelDia(tema),
+            ],
+          );
+        }
+        // Pantalla ancha: calendario a la izquierda y eventos a la derecha.
+        return ContenidoAdaptable(
+          anchoMaximo: 1100,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ..._estadoCarga(),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: _calendario(tema),
+                      ),
+                    ),
+                    const SizedBox(width: 24),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: _eventosDelDia(tema),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// Fallo de la última carga: aviso con reintento (la grilla local sigue
+  /// visible) o barra de progreso mientras se reintenta.
+  List<Widget> _estadoCarga() => [
+    if (estado.error != null)
+      AvisoErrorCarga(mensaje: estado.error!, onReintentar: onReintentar)
+    else if (estado.cargando)
+      const Padding(
+        padding: EdgeInsets.only(bottom: 12),
+        child: LinearProgressIndicator(),
+      ),
+  ];
+
+  /// Navegación del mes, encabezado de días y grilla mensual.
+  List<Widget> _calendario(ThemeData tema) {
+    final celdas = estado.celdas;
+    return [
+      Row(
+        children: [
+          IconButton(
+            tooltip: 'Mes anterior',
+            onPressed: onMesAnterior,
+            icon: const Icon(Icons.chevron_left),
+          ),
+          Expanded(
+            child: Text(
+              '${nombreMes(estado.anio, estado.mes)} ${estado.anio}',
+              style: tema.textTheme.titleLarge,
+              textAlign: TextAlign.center,
+            ),
+          ),
+          IconButton(
+            tooltip: 'Mes siguiente',
+            onPressed: onMesSiguiente,
+            icon: const Icon(Icons.chevron_right),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      Row(
+        children: [
+          for (final d in _diasSemana)
             Expanded(
               child: Text(
-                '${nombreMes(estado.anio, estado.mes)} ${estado.anio}',
-                style: tema.textTheme.titleLarge,
+                d,
+                style: tema.textTheme.labelLarge?.copyWith(
+                  color: tema.colorScheme.onSurfaceVariant,
+                ),
                 textAlign: TextAlign.center,
               ),
             ),
-            IconButton(
-              tooltip: 'Mes siguiente',
-              onPressed: onMesSiguiente,
-              icon: const Icon(Icons.chevron_right),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
+        ],
+      ),
+      const SizedBox(height: 4),
+      // Grilla mensual: filas de 7 celdas (la última se completa con huecos).
+      for (var i = 0; i < celdas.length; i += 7) ...[
         Row(
           children: [
-            for (final d in _diasSemana)
+            for (final celda in celdas.skip(i).take(7))
               Expanded(
-                child: Text(
-                  d,
-                  style: tema.textTheme.labelLarge?.copyWith(
-                    color: tema.colorScheme.onSurfaceVariant,
-                  ),
-                  textAlign: TextAlign.center,
+                child: Center(
+                  child: _CeldaDia(celda: celda, onElegido: onDiaElegido),
                 ),
               ),
+            for (var j = celdas.skip(i).take(7).length; j < 7; j++)
+              const Expanded(child: SizedBox()),
           ],
         ),
-        const SizedBox(height: 4),
-        // Grilla mensual: filas de 7 celdas (la última se completa con huecos).
-        for (var i = 0; i < celdas.length; i += 7) ...[
-          Row(
-            children: [
-              for (final celda in celdas.skip(i).take(7))
-                Expanded(
-                  child: Center(
-                    child: _CeldaDia(celda: celda, onElegido: onDiaElegido),
-                  ),
-                ),
-              for (var j = celdas.skip(i).take(7).length; j < 7; j++)
-                const Expanded(child: SizedBox()),
-            ],
-          ),
-          const SizedBox(height: 2),
-        ],
-        const SizedBox(height: 12),
+        const SizedBox(height: 2),
+      ],
+      const SizedBox(height: 12),
+    ];
+  }
+
+  /// Título del día elegido y sus eventos con su recordatorio.
+  List<Widget> _eventosDelDia(ThemeData tema) {
+    final dia = estado.diaSeleccionado;
+    return [
+      Text(
+        'Eventos para hoy (${dia.day} de ${nombreMes(dia.year, dia.month)})',
+        style: tema.textTheme.titleMedium,
+      ),
+      const SizedBox(height: 12),
+      if (estado.eventos.isEmpty)
         Text(
-          'Eventos para hoy (${dia.day} de ${nombreMes(dia.year, dia.month)})',
-          style: tema.textTheme.titleMedium,
+          'Sin eventos este día.',
+          style: tema.textTheme.bodyMedium?.copyWith(
+            color: tema.colorScheme.onSurfaceVariant,
+          ),
+        ),
+      for (final evento in estado.eventos) ...[
+        EventoRow(
+          titulo: evento.titulo,
+          subtitulo: evento.subtitulo,
+          detalle: evento.detalle,
+          accion: IconButton(
+            tooltip: 'Alternar recordatorio',
+            onPressed: () => onAlternarRecordatorio(evento.id),
+            icon: Icon(
+              Icons.notifications,
+              color: evento.tieneRecordatorio
+                  ? tema.colorScheme.primary
+                  : tema.colorScheme.onSurfaceVariant,
+            ),
+          ),
         ),
         const SizedBox(height: 12),
-        if (estado.eventos.isEmpty)
-          Text(
-            'Sin eventos este día.',
-            style: tema.textTheme.bodyMedium?.copyWith(
-              color: tema.colorScheme.onSurfaceVariant,
-            ),
-          ),
-        for (final evento in estado.eventos) ...[
-          EventoRow(
-            titulo: evento.titulo,
-            subtitulo: evento.subtitulo,
-            detalle: evento.detalle,
-            accion: IconButton(
-              tooltip: 'Alternar recordatorio',
-              onPressed: () => onAlternarRecordatorio(evento.id),
-              icon: Icon(
-                Icons.notifications,
-                color: evento.tieneRecordatorio
-                    ? tema.colorScheme.primary
-                    : tema.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-        ],
       ],
-    );
+    ];
   }
 }
 

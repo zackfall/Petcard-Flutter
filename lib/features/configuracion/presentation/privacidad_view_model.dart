@@ -5,14 +5,18 @@ import 'package:flutter/foundation.dart';
 class PrivacidadUiState {
   const PrivacidadUiState({
     this.titulo = 'Privacidad de datos',
-    this.encabezado = 'Tus datos se guardan localmente',
+    this.encabezado = 'Tus datos viajan cifrados y protegidos',
     this.descripcion =
-        'PetCard usa Room para almacenar mascotas, eventos y '
-        'salud directamente en tu dispositivo.',
+        'PetCard guarda mascotas, eventos y veterinarias en Supabase, '
+        'identificando a cada usuario con su sesión.',
     this.puntos = const [
-      'No requiere cuenta ni inicio de sesión.',
+      'Requiere iniciar sesión: cada usuario solo ve sus propios datos '
+          '(reglas a nivel de fila en el servidor).',
+      'El token de sesión se guarda cifrado en el almacenamiento seguro '
+          'del dispositivo.',
       'No se comparten con terceros.',
-      'Podrían perderse al desinstalar la app o borrar sus datos.',
+      'Al cerrar sesión se descargan los datos de la memoria del '
+          'dispositivo.',
     ],
   });
 

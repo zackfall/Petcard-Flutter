@@ -34,10 +34,12 @@ void main() {
       (WidgetTester tester) async {
     await tester.pumpWidget(app());
 
-    // --- Consulta de la 2da entidad maestra (icono en el AppBar de Salud) ---
+    // --- Consulta de la 2da entidad maestra (FAB → menú → veterinaria) ---
     await tester.tap(find.text('Salud'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Veterinarias'));
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Nueva veterinaria'));
     await tester.pumpAndSettle();
     expect(enAppBar('Veterinarias'), findsOneWidget);
     expect(
@@ -81,6 +83,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byType(FloatingActionButton));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Nuevo evento'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byType(DropdownButton<int>).first);
     await tester.pumpAndSettle();
@@ -94,6 +98,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Elegir la veterinaria en el segundo dropdown de la entidad.
+    // Mientras no haya veterinaria, el formulario ofrece el campo libre.
+    expect(find.text('Lugar / Clínica (opcional)'), findsOneWidget);
     final dropdownsVet = find.byType(DropdownButton<int>);
     await tester.ensureVisible(dropdownsVet.last);
     await tester.pumpAndSettle();
@@ -101,6 +107,14 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Clínica Central').last);
     await tester.pumpAndSettle();
+
+    // Con la veterinaria elegida el campo "Lugar" se acopla: desaparece y
+    // un aviso indica que el lugar lo define la entidad relacionada.
+    expect(find.text('Lugar / Clínica (opcional)'), findsNothing);
+    expect(
+      find.text('El lugar lo define la veterinaria elegida.'),
+      findsOneWidget,
+    );
 
     await tapListo(tester);
 

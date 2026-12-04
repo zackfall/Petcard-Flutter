@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../shared/adaptable.dart';
 import '../../../shared/colores_petcard.dart';
 import '../../../shared/estado_carga.dart';
 import '../../../shell/rutas.dart';
@@ -68,71 +69,110 @@ class _MascotasContent extends StatelessWidget {
   }
 
   /// Carga → error con reintento → lista (con aviso si el refresco falló).
+  /// En pantalla ancha las mascotas se reparten en dos columnas.
   Widget _cuerpo(ThemeData tema, bool hayDatos) {
     if (estado.cargando && !hayDatos) return const CargaCentrada();
     if (estado.error != null && !hayDatos) {
       return ErrorCarga(mensaje: estado.error!, onReintentar: onReintentar);
     }
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        if (estado.error != null)
-          AvisoErrorCarga(mensaje: estado.error!, onReintentar: onReintentar),
-        Center(
-          child: TextButton.icon(
-            onPressed: onAgregar,
-            icon: const Icon(Icons.add, color: verdePetCard),
-            label: const Text(
-              'Agregar Mascota',
-              style: TextStyle(
-                color: verdePetCard,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text('Tus Mascotas', style: tema.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        if (estado.mascotas.isEmpty)
-          const Text('Aún no tienes mascotas registradas.'),
-          for (final m in estado.mascotas)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              // Avatar con la foto de la lista (si no hay, ícono de patas).
-              leading: FotoMascota(
-                fotoPath: m.fotoPath,
-                size: 40,
-                tamanoIcono: 22,
-              ),
-              title: Text(
-                m.nombre,
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-              subtitle: Text(m.proximo),
-              onTap: () => onAbrirPerfil(m.id),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    tooltip: 'Editar',
-                    icon: const Icon(Icons.edit_outlined),
-                    onPressed: () => onAbrirPerfil(m.id),
+    return LayoutBuilder(
+      builder: (context, medidas) {
+        final esAncha = pantallaAncha(medidas.maxWidth);
+        final lista = estado.mascotas;
+        final mitad = (lista.length + 1) ~/ 2;
+        return ContenidoAdaptable(
+          anchoMaximo: esAncha ? 1100 : 840,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (estado.error != null)
+                AvisoErrorCarga(
+                  mensaje: estado.error!,
+                  onReintentar: onReintentar,
+                ),
+              Center(
+                child: TextButton.icon(
+                  onPressed: onAgregar,
+                  icon: const Icon(Icons.add, color: verdePetCard),
+                  label: const Text(
+                    'Agregar Mascota',
+                    style: TextStyle(
+                      color: verdePetCard,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                  IconButton(
-                    tooltip: 'Agregar evento',
-                    icon: const Icon(Icons.add),
-                    onPressed: onNuevoEvento,
-                  ),
-                  IconButton(
-                    tooltip: 'Eliminar',
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => onEliminar(m.id),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text('Tus Mascotas', style: tema.textTheme.titleMedium),
+              const SizedBox(height: 8),
+              if (lista.isEmpty)
+                const Text('Aún no tienes mascotas registradas.')
+              else ...[
+                if (!esAncha)
+                  for (final m in lista) _filaMascota(m)
+                else ...[
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final m in lista.take(mitad)) _filaMascota(m),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 24),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            for (final m in lista.skip(mitad)) _filaMascota(m),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
-              ),
-            ),
-        ],
-      );
+              ],
+            ],
+          ),
+        );
+      },
+    );
   }
+
+  /// Fila de la lista: avatar, nombre, próximo evento y acciones.
+  Widget _filaMascota(MascotaItem m) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    // Avatar con la foto de la lista (si no hay, ícono de patas).
+    leading: FotoMascota(fotoPath: m.fotoPath, size: 40, tamanoIcono: 22),
+    title: Text(
+      m.nombre,
+      style: const TextStyle(fontWeight: FontWeight.bold),
+    ),
+    subtitle: Text(m.proximo),
+    onTap: () => onAbrirPerfil(m.id),
+    trailing: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: 'Editar',
+          icon: const Icon(Icons.edit_outlined),
+          onPressed: () => onAbrirPerfil(m.id),
+        ),
+        IconButton(
+          tooltip: 'Agregar evento',
+          icon: const Icon(Icons.add),
+          onPressed: onNuevoEvento,
+        ),
+        IconButton(
+          tooltip: 'Eliminar',
+          icon: const Icon(Icons.delete_outline),
+          onPressed: () => onEliminar(m.id),
+        ),
+      ],
+    ),
+  );
 }
