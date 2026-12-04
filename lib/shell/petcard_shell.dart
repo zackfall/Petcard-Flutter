@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 
-import '../features/eventos/presentation/nuevo_evento_page.dart';
 import 'navegacion.dart';
 import 'petcard_bottom_bar.dart';
 import 'rutas.dart';
-import 'shell_view_model.dart';
 
 const destinosPrincipales = [
   DestinoBottomBar(ruta: Rutas.inicio, etiqueta: 'Inicio', icono: Icons.home),
@@ -40,7 +37,9 @@ class PetCardShell extends StatelessWidget {
   /// Página activa (la construye el router).
   final Widget child;
 
-  List<Widget> _acciones(BuildContext context, ShellViewModel vm) {
+  /// Acciones del AppBar por ruta. La pestaña Salud no tiene: su botón
+  /// verde (FAB) despliega las opciones de creación desde la propia página.
+  List<Widget> _acciones(BuildContext context) {
     if (ruta == Rutas.inicio) {
       return [
         IconButton(
@@ -55,28 +54,15 @@ class PetCardShell extends StatelessWidget {
         ),
       ];
     }
-    if (ruta == Rutas.eventosPendientes) {
-      return [
-        IconButton(
-          tooltip: 'Veterinarias',
-          onPressed: () => context.push(Rutas.veterinarias),
-          icon: const Icon(Icons.local_hospital),
-        ),
-        IconButton(
-          tooltip: 'Nuevo evento',
-          onPressed: () =>
-              NuevoEventoPage.abrir(context, hayMascotas: vm.hayMascotas),
-          icon: const Icon(Icons.add),
-        ),
-      ];
-    }
     return const [];
   }
 
   @override
   Widget build(BuildContext context) {
     final esRutaRaiz = Rutas.rutasRaiz.contains(ruta);
-    final vm = context.watch<ShellViewModel>();
+    // La navegación siempre es la barra de pestañas inferior, en cualquier
+    // ancho de pantalla; el contenido de cada página se acota y centra con
+    // `ContenidoAdaptable` (ver `shared/adaptable.dart`).
     return Scaffold(
       appBar: AppBar(
         title: Text(Rutas.titulo(ruta)),
@@ -87,7 +73,7 @@ class PetCardShell extends StatelessWidget {
                 onPressed: () => volverAtras(context),
                 icon: const Icon(Icons.arrow_back),
               ),
-        actions: _acciones(context, vm),
+        actions: _acciones(context),
       ),
       bottomNavigationBar: PetCardBottomBar(
         destinos: destinosPrincipales,

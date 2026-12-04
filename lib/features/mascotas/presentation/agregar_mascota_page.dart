@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
+import '../../../shared/adaptable.dart';
 import '../../../shared/colores_petcard.dart';
 import '../../../shell/navegacion.dart';
 import '../data/foto_store.dart';
@@ -24,18 +25,22 @@ class AgregarMascotaPage extends StatelessWidget {
       create: (ctx) =>
           AgregarMascotaViewModel(repositorio: ctx.read<MascotasRepository>()),
       child: Consumer<AgregarMascotaViewModel>(
-        builder: (context, vm, _) => _AgregarMascotaContent(
-          estado: vm.estado,
-          onNombreChange: vm.onNombreChange,
-          onEspecieChange: vm.onEspecieChange,
-          onRazaChange: vm.onRazaChange,
-          onEdadChange: vm.onEdadChange,
-          onPesoChange: vm.onPesoChange,
-          onElegirFoto: () => _elegirFoto(vm),
-          onGuardar: () async {
-            final guardada = await vm.onGuardar();
-            if (guardada && context.mounted) volverAtras(context);
-          },
+        // Ancho acotado: en tablet/escritorio el formulario queda centrado.
+        builder: (context, vm, _) => ContenidoAdaptable(
+          anchoMaximo: 600,
+          child: _AgregarMascotaContent(
+            estado: vm.estado,
+            onNombreChange: vm.onNombreChange,
+            onEspecieChange: vm.onEspecieChange,
+            onRazaChange: vm.onRazaChange,
+            onEdadChange: vm.onEdadChange,
+            onPesoChange: vm.onPesoChange,
+            onElegirFoto: () => _elegirFoto(vm),
+            onGuardar: () async {
+              final guardada = await vm.onGuardar();
+              if (guardada && context.mounted) volverAtras(context);
+            },
+          ),
         ),
       ),
     );

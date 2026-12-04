@@ -14,7 +14,6 @@ import 'features/veterinarias/data/veterinarias_repository.dart';
 import 'features/veterinarias/data/veterinarias_repository_supabase.dart';
 import 'notifications/notificaciones.dart';
 import 'shell/router.dart';
-import 'shell/shell_view_model.dart';
 
 /// Credenciales de Supabase, sin secretos en el código:
 ///
@@ -135,10 +134,6 @@ class _PetCardAppState extends State<PetCardApp> {
         ChangeNotifierProvider<MascotasRepository>.value(value: widget.mascotas),
         ChangeNotifierProvider<VeterinariasRepository>.value(
           value: widget.veterinarias,
-        ),
-        ChangeNotifierProvider<ShellViewModel>(
-          create: (ctx) =>
-              ShellViewModel(repositorio: ctx.read<MascotasRepository>()),
         ),
       ],
       child: Consumer<AjustesRepository>(

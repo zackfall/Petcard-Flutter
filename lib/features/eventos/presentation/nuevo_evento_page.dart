@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../notifications/notificaciones.dart';
+import '../../../shared/adaptable.dart';
 import '../../../shared/colores_petcard.dart';
 import '../../../shared/fechas.dart';
 import '../../../shell/navegacion.dart';
@@ -63,31 +64,35 @@ class NuevoEventoPage extends StatelessWidget {
         veterinarias: ctx.read<VeterinariasRepository>(),
       ),
       child: Consumer<NuevoEventoViewModel>(
-        builder: (context, vm, _) => _NuevoEventoContent(
-          estado: vm.estado,
-          onMascotaChange: vm.onMascotaChange,
-          onVeterinariaChange: vm.onVeterinariaChange,
-          onTituloChange: vm.onTituloChange,
-          onTipoChange: vm.onTipoChange,
-          onFechaChange: vm.onFechaChange,
-          onHoraChange: vm.onHoraChange,
-          onLugarChange: vm.onLugarChange,
-          onNotasChange: vm.onNotasChange,
-          onRecordatorioChange: vm.onRecordatorioChange,
-          onGuardar: () async {
-            final guardado = await vm.onGuardar();
-            if (guardado == null || !context.mounted) return;
-            final trigger = guardado.trigger;
-            if (trigger != null && trigger.isAfter(DateTime.now())) {
-              await Notificaciones.programar(
-                eventoId: guardado.eventoId,
-                titulo: guardado.titulo,
-                detalle: '${guardado.mascotaNombre} • Próximo control',
-                trigger: trigger,
-              );
-            }
-            if (context.mounted) volverAtras(context);
-          },
+        // Ancho acotado: en tablet/escritorio el formulario queda centrado.
+        builder: (context, vm, _) => ContenidoAdaptable(
+          anchoMaximo: 600,
+          child: _NuevoEventoContent(
+            estado: vm.estado,
+            onMascotaChange: vm.onMascotaChange,
+            onVeterinariaChange: vm.onVeterinariaChange,
+            onTituloChange: vm.onTituloChange,
+            onTipoChange: vm.onTipoChange,
+            onFechaChange: vm.onFechaChange,
+            onHoraChange: vm.onHoraChange,
+            onLugarChange: vm.onLugarChange,
+            onNotasChange: vm.onNotasChange,
+            onRecordatorioChange: vm.onRecordatorioChange,
+            onGuardar: () async {
+              final guardado = await vm.onGuardar();
+              if (guardado == null || !context.mounted) return;
+              final trigger = guardado.trigger;
+              if (trigger != null && trigger.isAfter(DateTime.now())) {
+                await Notificaciones.programar(
+                  eventoId: guardado.eventoId,
+                  titulo: guardado.titulo,
+                  detalle: '${guardado.mascotaNombre} • Próximo control',
+                  trigger: trigger,
+                );
+              }
+              if (context.mounted) volverAtras(context);
+            },
+          ),
         ),
       ),
     );
@@ -331,17 +336,28 @@ class _NuevoEventoContent extends StatelessWidget {
               ),
             ),
           ),
-          // --- Lugar (opcional) ---
-          TextFormField(
-            initialValue: estado.lugar,
-            onChanged: onLugarChange,
-            maxLines: 1,
-            decoration: InputDecoration(
-              labelText: 'Lugar / Clínica (opcional)',
-              hintText: 'Ej. Clínica Veterinaria Principal',
-              border: borde,
+          // --- Lugar (opcional): solo cuando NO hay veterinaria elegida ---
+          // Con veterinaria, el lugar lo define la entidad relacionada
+          // (evita dos campos equivalentes); el VM limpia el texto libre
+          // al elegirla.
+          if (estado.veterinariaId == null)
+            TextFormField(
+              initialValue: estado.lugar,
+              onChanged: onLugarChange,
+              maxLines: 1,
+              decoration: InputDecoration(
+                labelText: 'Lugar / Clínica (opcional)',
+                hintText: 'Ej. Clínica Veterinaria Principal',
+                border: borde,
+              ),
+            )
+          else
+            Text(
+              'El lugar lo define la veterinaria elegida.',
+              style: tema.textTheme.bodySmall?.copyWith(
+                color: tema.colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
           // --- Notas ---
           TextFormField(
             initialValue: estado.notas,

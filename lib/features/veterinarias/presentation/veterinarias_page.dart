@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../shared/adaptable.dart';
 import '../../../shared/estado_carga.dart';
 import '../data/veterinarias_repository.dart';
 import '../domain/veterinaria.dart';
@@ -80,38 +81,40 @@ class _VeterinariasContent extends StatelessWidget {
     if (estado.error != null && !hayDatos) {
       return ErrorCarga(mensaje: estado.error!, onReintentar: onReintentar);
     }
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        if (estado.error != null)
-          AvisoErrorCarga(mensaje: estado.error!, onReintentar: onReintentar),
-        Text('Veterinarias registradas', style: tema.textTheme.titleLarge),
-        const SizedBox(height: 8),
-        if (lista.isEmpty)
-          Text(
-            'Aún no hay veterinarias registradas. Crea una con el botón +.',
-            style: tema.textTheme.bodyMedium?.copyWith(
-              color: tema.colorScheme.onSurfaceVariant,
+    return ContenidoAdaptable(
+      child: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (estado.error != null)
+            AvisoErrorCarga(mensaje: estado.error!, onReintentar: onReintentar),
+          Text('Veterinarias registradas', style: tema.textTheme.titleLarge),
+          const SizedBox(height: 8),
+          if (lista.isEmpty)
+            Text(
+              'Aún no hay veterinarias registradas. Crea una con el botón +.',
+              style: tema.textTheme.bodyMedium?.copyWith(
+                color: tema.colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
-        for (final v in lista)
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const CircleAvatar(
-              child: Icon(Icons.local_hospital, size: 22),
+          for (final v in lista)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const CircleAvatar(
+                child: Icon(Icons.local_hospital, size: 22),
+              ),
+              title: Text(
+                v.nombre,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: v.lineaLista.isEmpty ? null : Text(v.lineaLista),
+              trailing: IconButton(
+                tooltip: 'Eliminar',
+                icon: const Icon(Icons.delete_outline),
+                onPressed: () => onEliminar(v.id),
+              ),
             ),
-            title: Text(
-              v.nombre,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            subtitle: v.lineaLista.isEmpty ? null : Text(v.lineaLista),
-            trailing: IconButton(
-              tooltip: 'Eliminar',
-              icon: const Icon(Icons.delete_outline),
-              onPressed: () => onEliminar(v.id),
-            ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../shell/rutas.dart';
+import '../../../shared/adaptable.dart';
 import '../../../shared/titulo_seccion.dart';
 import '../../auth/data/auth_repository.dart';
 import '../data/ajustes_repository.dart';
@@ -60,45 +61,47 @@ class _ConfiguracionContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-      children: [
-        const TituloSeccion('Aspecto de la app'),
-        _FilaAjuste(
-          icono: Icons.wb_sunny,
-          titulo: 'Modo Claro / Oscuro',
-          trailing: Switch(
-            value: estado.modoOscuro,
-            onChanged: onModoOscuroChange,
+    return ContenidoAdaptable(
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        children: [
+          const TituloSeccion('Aspecto de la app'),
+          _FilaAjuste(
+            icono: Icons.wb_sunny,
+            titulo: 'Modo Claro / Oscuro',
+            trailing: Switch(
+              value: estado.modoOscuro,
+              onChanged: onModoOscuroChange,
+            ),
           ),
-        ),
-        const TituloSeccion('Ajustes generales'),
-        _FilaAjuste(
-          icono: Icons.notifications,
-          titulo: 'Notificaciones Push',
-          trailing: Switch(
-            value: estado.notificacionesPush,
-            onChanged: onNotificacionesPushChange,
+          const TituloSeccion('Ajustes generales'),
+          _FilaAjuste(
+            icono: Icons.notifications,
+            titulo: 'Notificaciones Push',
+            trailing: Switch(
+              value: estado.notificacionesPush,
+              onChanged: onNotificacionesPushChange,
+            ),
           ),
-        ),
-        _FilaAjuste(
-          icono: Icons.privacy_tip,
-          titulo: 'Privacidad de datos',
-          onTap: onPrivacidad,
-          trailing: const _EtiquetaAcceso('Gestionar'),
-        ),
-        _FilaAjuste(
-          icono: Icons.info,
-          titulo: 'Acerca de PetCard',
-          onTap: onAcerca,
-          trailing: const _EtiquetaAcceso('Ver más'),
-        ),
-        const SizedBox(height: 24),
-        FilledButton(
-          onPressed: onCerrarSesion,
-          child: const Text('Cerrar Sesión'),
-        ),
-      ],
+          _FilaAjuste(
+            icono: Icons.privacy_tip,
+            titulo: 'Privacidad de datos',
+            onTap: onPrivacidad,
+            trailing: const _EtiquetaAcceso('Gestionar'),
+          ),
+          _FilaAjuste(
+            icono: Icons.info,
+            titulo: 'Acerca de PetCard',
+            onTap: onAcerca,
+            trailing: const _EtiquetaAcceso('Ver más'),
+          ),
+          const SizedBox(height: 24),
+          FilledButton(
+            onPressed: onCerrarSesion,
+            child: const Text('Cerrar Sesión'),
+          ),
+        ],
+      ),
     );
   }
 }
