@@ -32,12 +32,51 @@ create policy "usuarios ven sus veterinarias"
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
 
--- Las políticas de mascotas y eventos ya existen con el mismo patrón
--- (auth.uid() = user_id); verificar que las de eventos permitan el
--- update de veterinaria_id:
---   create policy "usuarios gestionan sus eventos" ...
---   on public.eventos for all using (auth.uid() = user_id)
---   with check (auth.uid() = user_id);
+-- 3.1) Reforzar las políticas de eventos: tanto la mascota como la
+--      veterinaria (si se indica) deben pertenecer al usuario autenticado.
+--      Se recrean aquí porque `veterinarias` ya existe en este punto.
+drop policy if exists "eventos insert" on public.eventos;
+create policy "eventos insert" on public.eventos
+  for insert with check (
+    auth.uid() = user_id
+    and exists (
+      select 1
+      from public.mascotas m
+      where m.id = mascota_id
+        and m.user_id = auth.uid()
+    )
+    and (
+      veterinaria_id is null
+      or exists (
+        select 1
+        from public.veterinarias v
+        where v.id = veterinaria_id
+          and v.user_id = auth.uid()
+      )
+    )
+  );
+
+drop policy if exists "eventos update" on public.eventos;
+create policy "eventos update" on public.eventos
+  for update using (auth.uid() = user_id)
+  with check (
+    auth.uid() = user_id
+    and exists (
+      select 1
+      from public.mascotas m
+      where m.id = mascota_id
+        and m.user_id = auth.uid()
+    )
+    and (
+      veterinaria_id is null
+      or exists (
+        select 1
+        from public.veterinarias v
+        where v.id = veterinaria_id
+          and v.user_id = auth.uid()
+      )
+    )
+  );
 
 -- 4) Verificación rápida
 select id, nombre from public.veterinarias order by nombre;

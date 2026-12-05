@@ -84,6 +84,12 @@ GoRouter crearRouter(AuthRepository auth) {
             builder: (context, state) => const AgregarMascotaPage(),
           ),
           GoRoute(
+            path: Rutas.editarMascotaPatron,
+            builder: (context, state) => AgregarMascotaPage(
+              mascotaId: int.parse(state.pathParameters['id']!),
+            ),
+          ),
+          GoRoute(
             path: Rutas.nuevoEvento,
             builder: (context, state) => const NuevoEventoPage(),
           ),

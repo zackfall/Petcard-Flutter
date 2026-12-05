@@ -16,6 +16,8 @@ abstract final class Rutas {
   static const privacidad = '/privacidad';
   static const acerca = '/acerca';
   static const agregarMascota = '/agregar_mascota';
+  static const editarMascotaPatron = '/editar_mascota/:id';
+  static String editarMascota(int id) => '/editar_mascota/$id';
   static const nuevoEvento = '/nuevo_evento';
   static const veterinarias = '/veterinarias';
 
@@ -33,6 +35,7 @@ abstract final class Rutas {
         ? ''
         : (ruta.startsWith('/') ? ruta.substring(1) : ruta);
     if (limpia.startsWith('perfil_mascota/')) return 'Perfil de Mascota';
+    if (limpia.startsWith('editar_mascota/')) return 'Editar Mascota';
     return switch (limpia) {
       'inicio' => 'PetCard',
       'mascotas' => 'Mascotas',

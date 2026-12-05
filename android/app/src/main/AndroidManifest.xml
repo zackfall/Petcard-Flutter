@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Acceso a Supabase (API remota). El manifiesto de debug ya lo aporta
+         para el tooling de Flutter; en release debe venir del principal. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Recordatorios de salud (flutter_local_notifications): reprogramar
          los avisos pendientes tras reiniciar el dispositivo. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>

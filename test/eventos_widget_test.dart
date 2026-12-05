@@ -41,7 +41,12 @@ void main() {
     await tester.enterText(find.byType(TextFormField).at(0), 'Max');
     await tester.enterText(find.byType(TextFormField).at(1), 'Perro');
     await tester.enterText(find.byType(TextFormField).at(3), '3');
+    await tester.enterText(find.byType(TextFormField).at(5), '4.5');
     await tapListo(tester);
+
+    // El SnackBar de éxito tapa el FAB de Salud unos segundos: se deja cerrar.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
   }
 
   testWidgets(

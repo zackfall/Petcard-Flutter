@@ -45,6 +45,10 @@ abstract class MascotasRepository extends ChangeNotifier {
   /// Devuelve el id asignado.
   Future<int> guardarMascota(Mascota mascota);
 
+  /// Actualiza una mascota existente por su id (`update ... where id = ...`)
+  /// y refresca el estado en memoria que observan los ViewModels.
+  Future<void> updatePet(Mascota mascota);
+
   Future<int> guardarEvento(Evento evento);
 
   Future<void> actualizarEvento(Evento evento);
