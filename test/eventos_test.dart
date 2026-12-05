@@ -14,7 +14,7 @@ void main() {
         nombre: nombre,
         especie: 'Perro',
         raza: 'Criollo',
-        fechaNacimiento: DateTime(2023, 1, 1),
+        ageMonths: 24,
       );
 
   group('MascotasRepository (eventos)', () {

@@ -60,6 +60,26 @@ String formatearHora(int horaMinutos) {
   return '${h.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')}';
 }
 
+/// Edad en texto a partir de meses totales:
+/// "8 meses", "1 mes", "1 año", "2 años", "1 año y 3 meses".
+String formatAge(int months) {
+  final total = months < 0 ? 0 : months;
+  final anios = total ~/ 12;
+  final meses = total % 12;
+
+  String unidad(int cantidad, String singular, String plural) =>
+      cantidad == 1 ? singular : plural;
+
+  if (anios == 0) {
+    return '$meses ${unidad(meses, 'mes', 'meses')}';
+  }
+
+  final textoAnios = '$anios ${unidad(anios, 'año', 'años')}';
+  if (meses == 0) return textoAnios;
+
+  return '$textoAnios y $meses ${unidad(meses, 'mes', 'meses')}';
+}
+
 /// Edad completa en años al día de hoy (nunca negativa).
 int edadEnAnos(DateTime nacimiento, {DateTime? hoy}) {
   final ahora = hoy ?? DateTime.now();

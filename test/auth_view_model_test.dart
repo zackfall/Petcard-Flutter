@@ -6,8 +6,7 @@ import 'auth_falso.dart';
 
 void main() {
   group('IngresoViewModel', () {
-    test('acumula email/password y solo habilita el botón con ambos',
-        () {
+    test('acumula email/password y solo habilita el botón con ambos', () {
       final vm = IngresoViewModel(auth: AuthRepositoryFalso());
       addTearDown(vm.dispose);
 
@@ -20,20 +19,22 @@ void main() {
       expect(vm.estado.error, isNull);
     });
 
-    test('error del repositorio queda en el estado y no inicia sesión',
-        () async {
-      final auth = AuthRepositoryFalso(autenticado: false);
-      final vm = IngresoViewModel(auth: auth);
-      addTearDown(vm.dispose);
+    test(
+      'error del repositorio queda en el estado y no inicia sesión',
+      () async {
+        final auth = AuthRepositoryFalso(autenticado: false);
+        final vm = IngresoViewModel(auth: auth);
+        addTearDown(vm.dispose);
 
-      vm.onEmailChange('alguien@petcard.app');
-      vm.onPasswordChange('mala');
-      await vm.onEntrar();
+        vm.onEmailChange('alguien@petcard.app');
+        vm.onPasswordChange('mala12');
+        await vm.onEntrar();
 
-      expect(vm.estado.error, 'Email o contraseña incorrectos.');
-      expect(vm.estado.enviando, isFalse);
-      expect(auth.autenticado, isFalse);
-    });
+        expect(vm.estado.error, 'Email o contraseña incorrectos.');
+        expect(vm.estado.enviando, isFalse);
+        expect(auth.autenticado, isFalse);
+      },
+    );
 
     test('credenciales válidas inician sesión y limpian el estado', () async {
       final auth = AuthRepositoryFalso(autenticado: false);
@@ -51,11 +52,13 @@ void main() {
     });
 
     test('escribir de nuevo borra el error mostrado', () async {
-      final vm = IngresoViewModel(auth: AuthRepositoryFalso(autenticado: false));
+      final vm = IngresoViewModel(
+        auth: AuthRepositoryFalso(autenticado: false),
+      );
       addTearDown(vm.dispose);
 
       vm.onEmailChange('alguien@petcard.app');
-      vm.onPasswordChange('mala');
+      vm.onPasswordChange('mala12');
       await vm.onEntrar();
       expect(vm.estado.error, isNotNull);
 

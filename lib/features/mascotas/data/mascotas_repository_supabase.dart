@@ -125,6 +125,19 @@ class MascotasRepositorySupabase extends MascotasRepository {
   }
 
   @override
+  Future<void> updatePet(Mascota mascota) async {
+    await _supabase
+        .from('mascotas')
+        .update(_filaMascota(mascota))
+        .eq('id', mascota.id);
+    final i = _mascotas.indexWhere((m) => m.id == mascota.id);
+    if (i != -1) {
+      _mascotas = [..._mascotas]..[i] = mascota;
+      notifyListeners();
+    }
+  }
+
+  @override
   Future<int> guardarEvento(Evento evento) async {
     final usuario = _requerirUsuario();
     final fila = await _supabase
@@ -186,12 +199,12 @@ class MascotasRepositorySupabase extends MascotasRepository {
 
   // --- Mapeo fila <-> dominio ---
 
-  Map<String, dynamic> _filaMascota(Mascota m, String userId) => {
-    'user_id': userId,
+  Map<String, dynamic> _filaMascota(Mascota m, [String? userId]) => {
+    'user_id': ?userId,
     'nombre': m.nombre,
     'especie': m.especie,
     'raza': m.raza,
-    'fecha_nacimiento': _fecha(m.fechaNacimiento),
+    'age_months': m.ageMonths,
     'foto_path': m.fotoPath,
     'peso_kg': m.pesoKg,
   };
@@ -215,10 +228,30 @@ class MascotasRepositorySupabase extends MascotasRepository {
     nombre: fila['nombre'] as String,
     especie: fila['especie'] as String,
     raza: (fila['raza'] as String?) ?? '',
-    fechaNacimiento: DateTime.parse(fila['fecha_nacimiento'] as String),
+    ageMonths: _edadMesesDesde(fila),
     fotoPath: fila['foto_path'] as String?,
     pesoKg: (fila['peso_kg'] as num?)?.toDouble(),
   );
+
+  /// `age_months` es la fuente de verdad. Si una fila antigua aún no tiene la
+  /// columna rellenada, se calcula desde `fecha_nacimiento` (legado).
+  int _edadMesesDesde(Map<String, dynamic> fila) {
+    final meses = (fila['age_months'] as num?)?.toInt();
+    if (meses != null && meses > 0) return meses;
+
+    final textoFecha = fila['fecha_nacimiento'] as String?;
+    if (textoFecha == null) return 1;
+    return _mesesDesdeFecha(DateTime.parse(textoFecha));
+  }
+
+  /// Meses completos entre [nacimiento] y hoy (mínimo 1).
+  static int _mesesDesdeFecha(DateTime nacimiento, {DateTime? hoy}) {
+    final ahora = hoy ?? DateTime.now();
+    var meses =
+        (ahora.year - nacimiento.year) * 12 + (ahora.month - nacimiento.month);
+    if (ahora.day < nacimiento.day) meses--;
+    return meses < 1 ? 1 : meses;
+  }
 
   Evento _eventoDesde(Map<String, dynamic> fila) => Evento(
     id: fila['id'] as int,

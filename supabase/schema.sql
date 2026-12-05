@@ -13,9 +13,14 @@ create table if not exists public.mascotas (
   nombre           text not null,
   especie          text not null,
   raza             text not null default '',
-  fecha_nacimiento date not null,
+  -- Edad interna en meses (fuente de verdad de la app).
+  age_months       integer not null,
+  -- Columna legada: se conserva para no perder información histórica.
+  fecha_nacimiento date,
   foto_path        text,
-  peso_kg          numeric
+  peso_kg          numeric,
+  constraint mascotas_age_months_check check (age_months > 0),
+  constraint mascotas_peso_kg_check check (peso_kg is null or peso_kg > 0)
 );
 
 create table if not exists public.eventos (
@@ -70,14 +75,35 @@ drop policy if exists "eventos select" on public.eventos;
 create policy "eventos select" on public.eventos
   for select using (auth.uid() = user_id);
 
+-- La mascota referenciada debe pertenecer al mismo usuario: evita que un
+-- cliente malicioso inserte/actualice eventos apuntando a mascotas ajenas.
+-- La comprobación de veterinaria_id se añade en migracion_veterinarias.sql
+-- (se ejecuta después). Si vuelves a ejecutar schema.sql, vuelve a ejecutar
+-- la migración para recuperar esa comprobación.
 drop policy if exists "eventos insert" on public.eventos;
 create policy "eventos insert" on public.eventos
-  for insert with check (auth.uid() = user_id);
+  for insert with check (
+    auth.uid() = user_id
+    and exists (
+      select 1
+      from public.mascotas m
+      where m.id = mascota_id
+        and m.user_id = auth.uid()
+    )
+  );
 
 drop policy if exists "eventos update" on public.eventos;
 create policy "eventos update" on public.eventos
   for update using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  with check (
+    auth.uid() = user_id
+    and exists (
+      select 1
+      from public.mascotas m
+      where m.id = mascota_id
+        and m.user_id = auth.uid()
+    )
+  );
 
 drop policy if exists "eventos delete" on public.eventos;
 create policy "eventos delete" on public.eventos

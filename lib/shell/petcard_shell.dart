@@ -40,6 +40,20 @@ class PetCardShell extends StatelessWidget {
   /// Acciones del AppBar por ruta. La pestaña Salud no tiene: su botón
   /// verde (FAB) despliega las opciones de creación desde la propia página.
   List<Widget> _acciones(BuildContext context) {
+    // Lápiz en el AppBar del perfil: reutiliza el formulario en modo edición.
+    const prefijoPerfil = '/perfil_mascota/';
+    if (ruta.startsWith(prefijoPerfil)) {
+      final id = int.tryParse(ruta.substring(prefijoPerfil.length));
+      if (id != null) {
+        return [
+          IconButton(
+            tooltip: 'Editar mascota',
+            onPressed: () => context.push(Rutas.editarMascota(id)),
+            icon: const Icon(Icons.edit_outlined),
+          ),
+        ];
+      }
+    }
     if (ruta == Rutas.inicio) {
       return [
         IconButton(

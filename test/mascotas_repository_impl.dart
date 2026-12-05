@@ -62,6 +62,14 @@ class MascotasRepositoryImpl extends MascotasRepository {
   }
 
   @override
+  Future<void> updatePet(Mascota mascota) async {
+    final i = _mascotas.indexWhere((m) => m.id == mascota.id);
+    if (i == -1) return;
+    _mascotas[i] = mascota;
+    notifyListeners();
+  }
+
+  @override
   Future<int> guardarEvento(Evento evento) async {
     final id = _siguienteEventoId++;
     _eventos.add(evento.copyWith(id: id));

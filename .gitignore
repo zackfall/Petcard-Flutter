@@ -48,3 +48,7 @@ app.*.map.json
 .widget_preview/
 
 secrets.txt
+
+# Variables de entorno locales (credenciales de Supabase, etc.)
+.env
+.env.*

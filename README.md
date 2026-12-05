@@ -75,7 +75,7 @@ runtime.
 
 ```sh
 flutter analyze --no-pub   # sin issues
-flutter test --no-pub      # 48 pruebas verdes
+flutter test --no-pub      # 62 pruebas verdes
 ```
 
 Las pruebas usan dobles en memoria (`test/*_repository_impl.dart`,
