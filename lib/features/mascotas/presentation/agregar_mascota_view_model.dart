@@ -9,6 +9,7 @@ import 'validaciones_mascota.dart';
 /// texto; la edad y el peso se convierten a número solo para validar y guardar.
 @immutable
 class AgregarMascotaUiState {
+  // Valores iniciales: todo vacío. Así nace el formulario de una mascota nueva.
   const AgregarMascotaUiState({
     this.mascotaId = 0,
     this.nombre = '',
@@ -23,6 +24,9 @@ class AgregarMascotaUiState {
   });
 
   /// 0 = mascota nueva; otro valor = edición de esa mascota.
+  //  Así el formulario sabe en qué modo está:
+  //   0      → estoy AGREGANDO
+  //   otro   → estoy EDITANDO la mascota con ese id
   final int mascotaId;
   final String nombre;
   final String especie;
@@ -30,10 +34,12 @@ class AgregarMascotaUiState {
   final String edadAnios;
   final String edadMeses;
   final String pesoKg;
-  final String? fotoPath;
+  final String? fotoPath; // "?" = puede ser null (no hay foto)
   final bool guardando;
   final String? error;
 
+  // Atajo: true si estamos editando. La pantalla lo usa para decir
+  // "Mascota actualizada" o "Mascota guardada".
   bool get esEdicion => mascotaId != 0;
 
   /// null si está vacío, no es número o es negativo.
@@ -68,6 +74,9 @@ class AgregarMascotaUiState {
   }
 
   /// Habilita el botón "Listo ✓" (la foto es opcional).
+  // Ahora usa las reglas de validaciones_mascota.dart. Cada validarXxx
+  // devuelve null si está bien. Solo si TODAS están bien (y no se está
+  // guardando ya), devuelve true.
   bool get puedeGuardar =>
       validarNombre(nombre) == null &&
       validarEspecie(especie) == null &&
@@ -92,6 +101,7 @@ class AgregarMascotaUiState {
     String? Function()? error,
   }) {
     return AgregarMascotaUiState(
+      // "dato ?? this.dato" = "si me pasaron uno nuevo úsalo, si no, deja el que había"
       mascotaId: mascotaId ?? this.mascotaId,
       nombre: nombre ?? this.nombre,
       especie: especie ?? this.especie,
@@ -106,11 +116,16 @@ class AgregarMascotaUiState {
   }
 }
 
+// EL ViewModel = el cerebro
+// Guarda el estado, recibe lo que escribe el usuario y manda a guardar.
+// "extends ChangeNotifier" = puede gritar "¡cambió algo!" (notifyListeners).
 class AgregarMascotaViewModel extends ChangeNotifier {
   /// Con [mascota] el formulario arranca en modo edición y precargado.
   AgregarMascotaViewModel({required this._repositorio, Mascota? mascota})
     : _estado = mascota == null
+          // No hay mascota → formulario vacío (agregar)
           ? const AgregarMascotaUiState()
+          // Sí hay mascota → se copian sus datos al formulario (editar)
           : AgregarMascotaUiState(
               mascotaId: mascota.id,
               nombre: mascota.nombre,
@@ -126,8 +141,11 @@ class AgregarMascotaViewModel extends ChangeNotifier {
   AgregarMascotaUiState _estado;
   bool _liberado = false;
 
+  // Para que la pantalla pueda LEER el estado (pero no cambiarlo directamente).
   AgregarMascotaUiState get estado => _estado;
 
+  // Grita "¡cambió algo!" pero SOLO si la pantalla sigue viva.
+  // Si ya se cerró, gritar daría error.
   void _notificar() {
     if (!_liberado) notifyListeners();
   }
@@ -138,6 +156,8 @@ class AgregarMascotaViewModel extends ChangeNotifier {
     _notificar();
   }
 
+  // Cada una dice: "cambia solo ESTE dato en el estado".
+  // (Estas son las que la pantalla recibe como onNombreChange, etc.)
   void onNombreChange(String valor) =>
       _cambiar((e) => e.copyWith(nombre: valor));
 
@@ -146,6 +166,8 @@ class AgregarMascotaViewModel extends ChangeNotifier {
 
   void onRazaChange(String valor) => _cambiar((e) => e.copyWith(raza: valor));
 
+  // Años: quita todo lo que NO sea número ([^0-9] = "cualquier cosa que
+  // no sea un dígito") por si alguien pega texto con letras.
   void onAniosChange(String valor) => _cambiar(
     (e) => e.copyWith(edadAnios: valor.replaceAll(RegExp(r'[^0-9]'), '')),
   );
@@ -164,11 +186,18 @@ class AgregarMascotaViewModel extends ChangeNotifier {
   /// atrás). En edición actualiza la fila existente y refresca el repositorio.
   Future<bool> onGuardar() async {
     final actual = _estado;
+    // // Seguro extra: si por alguna razón no se puede guardar, no hacemos nada.
     if (!actual.puedeGuardar) return false;
 
+    // 1. Mostramos "Guardando..." y borramos errores viejos.
     _estado = actual.copyWith(guardando: true, error: () => null);
     _notificar();
+    // "try / catch" = intenta esto; si algo falla, pasa al catch.
     try {
+      // 2. Armamos la Mascota con los datos del formulario.
+      // Los textos se convierten a lo que necesita cada campo.
+      // El "!" en edadMesesTotal! significa "ya sé que no es null",
+      // porque puedeGuardar ya lo comprobó.
       final mascota = Mascota(
         id: actual.mascotaId,
         nombre: actual.nombre.trim(),
@@ -185,10 +214,13 @@ class AgregarMascotaViewModel extends ChangeNotifier {
         await _repositorio.guardarMascota(mascota);
       }
 
+      // Si salió bien: quitamos "Guardando..." y avisamos con true.
       _estado = _estado.copyWith(guardando: false);
       _notificar();
       return true;
     } catch (_) {
+      // Algo falló (sin internet, por ejemplo): guardamos un mensaje de
+      // error, que la pantalla mostrará, y avisamos con false.
       _estado = _estado.copyWith(
         guardando: false,
         error: () => actual.esEdicion
@@ -200,6 +232,8 @@ class AgregarMascotaViewModel extends ChangeNotifier {
     }
   }
 
+  // dispose: se ejecuta cuando la pantalla se cierra. Marcamos que ya no hay
+  // nadie escuchando, para que _notificar() no grite en vano.
   @override
   void dispose() {
     _liberado = true;

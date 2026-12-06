@@ -15,22 +15,34 @@ import 'perfil_mascota_view_model.dart';
 /// Contenedor CON estado del Perfil de Mascota. El `mascotaId` llega como
 /// argumento de la ruta (ver `petcard_shell.dart`).
 class PerfilMascotaPage extends StatelessWidget {
+  // "required this.mascotaId" = es obligatorio decir de QUÉ mascota es el perfil.
   const PerfilMascotaPage({super.key, required this.mascotaId});
 
   final int mascotaId;
 
   @override
   Widget build(BuildContext context) {
+    // ChangeNotifierProvider: crea el cerebro y lo deja disponible para esta
+    // pantalla. Cuando la pantalla se cierra, lo destruye solo.
     return ChangeNotifierProvider(
       create: (ctx) => PerfilMascotaViewModel(
         repositorio: ctx.read<MascotasRepository>(),
         mascotaId: mascotaId,
       ),
+      // Consumer: "quédate escuchando el view model; si avisa que algo cambió,
+      // vuelve a dibujar lo de adentro".
       child: Consumer<PerfilMascotaViewModel>(
+        // ContenidoAdaptable: en tablet o Chrome, el contenido queda
+        // centrado y no se estira por toda la pantalla.
         builder: (context, vm, _) => ContenidoAdaptable(
           child: _PerfilMascotaContent(
             estado: vm.estado,
+            // Al tocar "+ Nuevo Evento", va a esa pantalla.
+            // "push" = la pone ENCIMA de esta; luego puedes volver atrás.
             onNuevoEvento: () => context.push(Rutas.nuevoEvento),
+            // Al tocar "Reintentar", se le pide al cerebro que vuelva a
+            // descargar los datos. Se pasa la función sin los paréntesis:
+            // no se llama ahora, se llama cuando el usuario toque el botón.
             onReintentar: vm.onReintentar,
           ),
         ),
@@ -56,19 +68,28 @@ class _PerfilMascotaContent extends StatelessWidget {
     final tema = Theme.of(context);
     final mascota = estado.mascota;
 
+    // SingleChildScrollView: permite hacer scroll si el perfil no cabe.
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
+      // SizedBox con "double.infinity" = que ocupe todo el ancho disponible.
       child: SizedBox(
         width: double.infinity,
         child: Column(
           children: [
+            // CASO 1: se están descargando los datos → círculo girando
             if (estado.cargando) ...[
               const SizedBox(height: 48),
               const CircularProgressIndicator(),
-            ] else if (mascota == null && estado.error != null) ...[
+            ] 
+            // CASO 2: la descarga FALLÓ y no hay mascota que mostrar
+            // (sin internet, por ejemplo) → mensaje de error con botón.
+            else if (mascota == null && estado.error != null) ...[
               // La carga falló y no hay datos: error con reintento.
               ErrorCarga(mensaje: estado.error!, onReintentar: onReintentar),
-            ] else if (mascota == null) ...[
+            ] 
+            // CASO 3: la descarga salió bien, pero no existe esa mascota
+            // (por ejemplo, se borró) → mensaje simple.
+            else if (mascota == null) ...[
               const SizedBox(height: 48),
               Text(
                 'No se encontró la mascota.',
@@ -77,7 +98,9 @@ class _PerfilMascotaContent extends StatelessWidget {
                   color: tema.colorScheme.onSurfaceVariant,
                 ),
               ),
-            ] else ...[
+            ] 
+            // CASO 4: todo bien, hay mascota → el perfil completo.
+            else ...[
               if (estado.error != null)
                 AvisoErrorCarga(
                   mensaje: estado.error!,
@@ -135,6 +158,7 @@ class _PerfilMascotaContent extends StatelessWidget {
                     ),
                   ),
                 ),
+               // Por CADA evento de la lista, dibuja una fila del historial.
               for (final evento in estado.eventos)
                 _ItemHistorial(evento: evento),
             ],
@@ -174,7 +198,9 @@ class _ItemHistorial extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 2,
               children: [
+                // 1. El título del evento (ej. "Vacuna antirrábica")
                 Text(evento.titulo, style: tema.textTheme.titleSmall),
+                // 2. La fecha en verde (ej. "24 oct 2026")
                 Text(
                   formatearFecha(evento.fecha),
                   style: tema.textTheme.bodySmall?.copyWith(
@@ -198,9 +224,12 @@ class _ItemHistorial extends StatelessWidget {
 
 /// Notas → lugar → etiqueta del tipo (la primera que no esté vacía).
 String _detalleDe(Evento evento) {
+  // "?." = "si hay notas, quítales los espacios; si no, queda null".
   final notas = evento.notas?.trim();
+  // Si hay notas y no están vacías, ese es el detalle y se termina aquí.
   if (notas != null && notas.isNotEmpty) return notas;
   final lugar = evento.lugar?.trim();
   if (lugar != null && lugar.isNotEmpty) return lugar;
+  // Si no hay notas ni lugar, se usa el nombre del tipo de evento.
   return evento.tipo.etiqueta;
 }
