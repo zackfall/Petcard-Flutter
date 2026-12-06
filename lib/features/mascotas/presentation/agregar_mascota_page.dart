@@ -20,18 +20,25 @@ import 'validaciones_mascota.dart';
 /// dependencias que entrega Provider, abre la galería y vuelve atrás al
 /// guardar. A la vista solo le pasa estado + acciones.
 class AgregarMascotaPage extends StatelessWidget {
+  // Ahora puede recibir un "mascotaId" (el "?" significa que es opcional)
   const AgregarMascotaPage({super.key, this.mascotaId});
 
   /// null = mascota nueva; con id = mismo formulario en modo edición.
+  /// Un solo formulario sirve para DOS cosas:
+  //   - sin id → AGREGAR una mascota nueva
+  //   - con id → EDITAR una mascota que ya existe
   final int? mascotaId;
 
   @override
   Widget build(BuildContext context) {
     final repositorio = context.read<MascotasRepository>();
+    // Si hay id, busca esa mascota. Si no hay id, queda en null.
     final mascota = mascotaId == null
         ? null
         : repositorio.mascotaPorId(mascotaId!);
 
+    // Caso raro: te pasaron un id pero esa mascota no existe (por ejemplo
+    // se borró). Mostramos un mensaje en vez de dejar la pantalla rota.
     if (mascotaId != null && mascota == null) {
       return const ContenidoAdaptable(
         anchoMaximo: 600,
@@ -39,21 +46,26 @@ class AgregarMascotaPage extends StatelessWidget {
       );
     }
 
+    // Crea el cerebro y lo deja disponible para esta pantalla.
     return ChangeNotifierProvider(
       create: (_) =>
           AgregarMascotaViewModel(repositorio: repositorio, mascota: mascota),
+      // Consumer: "escucha al cerebro y redibuja si algo cambia".
       child: Consumer<AgregarMascotaViewModel>(
         // Ancho acotado: en tablet/escritorio el formulario queda centrado.
         builder: (context, vm, _) => ContenidoAdaptable(
           anchoMaximo: 600,
+           // Dibuja el formulario y le pasa: el ESTADO (datos) y las ACCIONES.
           child: _AgregarMascotaContent(
             estado: vm.estado,
+            // Cada vez que el usuario escribe, se avisa al cerebro.
             onNombreChange: vm.onNombreChange,
             onEspecieChange: vm.onEspecieChange,
             onRazaChange: vm.onRazaChange,
             onAniosChange: vm.onAniosChange,
             onMesesChange: vm.onMesesChange,
             onPesoChange: vm.onPesoChange,
+            // Al tocar el cuadro de la foto, abre la galería.
             onElegirFoto: () => _elegirFoto(vm),
             onGuardar: () async {
               final guardada = await vm.onGuardar();
@@ -65,8 +77,12 @@ class AgregarMascotaPage extends StatelessWidget {
                       ? 'Mascota actualizada correctamente.'
                       : 'Mascota guardada correctamente.',
                 );
+                // Vuelve atrás. "respaldo" = si no hay pantalla anterior a
+                // la cual volver, va a la lista de Mascotas.
                 volverAtras(context, respaldo: Rutas.mascotas);
               } else {
+                // Si falló, muestra este error. El "??" significa
+                // "si no hay mensaje de error, usa este otro".
                 mostrarAviso(
                   context,
                   vm.estado.error ?? 'No se pudo guardar la mascota.',
@@ -83,6 +99,7 @@ class AgregarMascotaPage extends StatelessWidget {
 /// Abre la galería, copia la foto elegida al almacenamiento interno y borra
 /// la anterior (si había).
 Future<void> _elegirFoto(AgregarMascotaViewModel vm) async {
+  // Abre la galería y espera a que el usuario elija.
   final elegida = await ImagePicker().pickImage(source: ImageSource.gallery);
   if (elegida == null) return;
 
@@ -92,6 +109,7 @@ Future<void> _elegirFoto(AgregarMascotaViewModel vm) async {
     return;
   }
 
+  // La foto vieja, para borrarla después
   final anterior = vm.estado.fotoPath;
   try {
     final destino = await FotoStore.copiarFoto(elegida.path);
@@ -132,7 +150,9 @@ class _AgregarMascotaContent extends StatefulWidget {
   State<_AgregarMascotaContent> createState() => _AgregarMascotaContentState();
 }
 
+// LA MEMORIA Y EL DIBUJO DEL FORMULARIO
 class _AgregarMascotaContentState extends State<_AgregarMascotaContent> {
+  // La llave del formulario: sirve para decirle "revisa todos los campos".
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nombre;
   late final TextEditingController _especie;
@@ -142,10 +162,13 @@ class _AgregarMascotaContentState extends State<_AgregarMascotaContent> {
   late final TextEditingController _peso;
   late bool _valido;
 
+   // initState: se ejecuta UNA sola vez, cuando nace la pantalla.
   @override
   void initState() {
     super.initState();
     final estado = widget.estado;
+    // Cada caja nace con el texto que ya tenga el estado.
+    // En mascota nueva están vacías; en editar vienen llenas.
     _nombre = TextEditingController(text: estado.nombre);
     _especie = TextEditingController(text: estado.especie);
     _raza = TextEditingController(text: estado.raza);
@@ -156,6 +179,8 @@ class _AgregarMascotaContentState extends State<_AgregarMascotaContent> {
   }
 
   @override
+  // dispose: se ejecuta cuando la pantalla se cierra. Hay que "apagar" los
+  // controladores, como cerrar la llave del agua, para no gastar memoria.
   void dispose() {
     _nombre.dispose();
     _especie.dispose();
@@ -166,6 +191,9 @@ class _AgregarMascotaContentState extends State<_AgregarMascotaContent> {
     super.dispose();
   }
 
+  // Revisa TODAS las reglas a la vez. Cada validarXxx devuelve null si
+  // está bien, o un texto de error si está mal. Por eso se compara con null.
+  // Solo si TODAS están bien, devuelve true.
   bool _esValido() =>
       validarNombre(_nombre.text) == null &&
       validarEspecie(_especie.text) == null &&
@@ -174,6 +202,9 @@ class _AgregarMascotaContentState extends State<_AgregarMascotaContent> {
       edadTotalMeses(_anios.text, _meses.text) != null &&
       validarPeso(_peso.text) == null;
 
+  // Se llama cada vez que se escribe algo. Recalcula si todo es válido
+  // y, SOLO si cambió, redibuja (setState). Así no redibuja de más.
+  // setState = "mi memoria cambió, vuelve a dibujarme".
   void _actualizarValidez() {
     final valido = _esValido();
     if (valido != _valido) setState(() => _valido = valido);
@@ -187,22 +218,27 @@ class _AgregarMascotaContentState extends State<_AgregarMascotaContent> {
       validarMeses(valor) ?? validarEdadTotal(_anios.text, valor ?? '');
 
   void _enviar() {
+    // validate() revisa todos los campos y pinta de rojo los que estén mal.
     if (_formKey.currentState?.validate() != true) {
       _actualizarValidez();
-      return;
+      return; // Si algo está mal, NO guarda
     }
     widget.onGuardar();
   }
 
+  // El dibujo del formulario
   @override
   Widget build(BuildContext context) {
-    final tema = Theme.of(context);
+    final tema = Theme.of(context); // Colores y estilos de la app
     final estado = widget.estado;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
+      // Form: agrupa todos los campos para poder revisarlos juntos.
       child: Form(
-        key: _formKey,
+        key: _formKey, 
+        // Los errores en rojo aparecen cuando el usuario ya tocó el campo,
+        // no antes (para no asustar con rojo desde el inicio).
         autovalidateMode: AutovalidateMode.onUserInteraction,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -234,6 +270,13 @@ class _AgregarMascotaContentState extends State<_AgregarMascotaContent> {
                 ),
               ),
             ),
+            
+            // ── CAMPOS ──
+            // Cada campo recibe ahora 3 cosas nuevas:
+            //   controller → su "control remoto"
+            //   validator  → su regla (qué error mostrar si está mal)
+            //   onChanged  → hace 2 cosas: avisa al cerebro Y recalcula
+            //                si el formulario está válido
             _CampoTexto(
               etiqueta: 'Nombre',
               placeholder: 'Ej. Max, Luna, Bobby',
@@ -312,6 +355,10 @@ class _AgregarMascotaContentState extends State<_AgregarMascotaContent> {
                 _actualizarValidez();
               },
             ),
+            
+            // ── MENSAJE DE ERROR ──
+            // Solo aparece si el cerebro tiene un error (por ejemplo, falló
+            // el guardado en internet).
             if (estado.error != null)
               Text(
                 estado.error!,
